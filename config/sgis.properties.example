@@ -1,0 +1,4 @@
+# 이 파일을 같은 폴더에 sgis.properties 로 복사한 뒤 값을 채워요.
+# sgis.properties 는 .gitignore 대상이고, WAR에도 들어가지 않아요(src 밖이라서).
+consumer_key=
+consumer_secret=

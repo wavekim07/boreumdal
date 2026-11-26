@@ -1,0 +1,118 @@
+{
+  "result": [
+    {
+      "adm_cd": "11230510",
+      "adm_nm": "신사동",
+      "population": "14051"
+    },
+    {
+      "adm_cd": "11230511",
+      "adm_nm": "개포3동",
+      "population": "15814"
+    },
+    {
+      "adm_cd": "11230520",
+      "adm_nm": "논현1동",
+      "population": "20292"
+    },
+    {
+      "adm_cd": "11230530",
+      "adm_nm": "논현2동",
+      "population": "19305"
+    },
+    {
+      "adm_cd": "11230580",
+      "adm_nm": "삼성1동",
+      "population": "11139"
+    },
+    {
+      "adm_cd": "11230590",
+      "adm_nm": "삼성2동",
+      "population": "28635"
+    },
+    {
+      "adm_cd": "11230600",
+      "adm_nm": "대치1동",
+      "population": "22546"
+    },
+    {
+      "adm_cd": "11230630",
+      "adm_nm": "대치4동",
+      "population": "17878"
+    },
+    {
+      "adm_cd": "11230640",
+      "adm_nm": "역삼1동",
+      "population": "33819"
+    },
+    {
+      "adm_cd": "11230650",
+      "adm_nm": "역삼2동",
+      "population": "34585"
+    },
+    {
+      "adm_cd": "11230660",
+      "adm_nm": "도곡1동",
+      "population": "19272"
+    },
+    {
+      "adm_cd": "11230670",
+      "adm_nm": "도곡2동",
+      "population": "29662"
+    },
+    {
+      "adm_cd": "11230680",
+      "adm_nm": "개포1동",
+      "population": "24414"
+    },
+    {
+      "adm_cd": "11230710",
+      "adm_nm": "개포4동",
+      "population": "21909"
+    },
+    {
+      "adm_cd": "11230720",
+      "adm_nm": "일원본동",
+      "population": "21296"
+    },
+    {
+      "adm_cd": "11230730",
+      "adm_nm": "일원1동",
+      "population": "13810"
+    },
+    {
+      "adm_cd": "11230750",
+      "adm_nm": "수서동",
+      "population": "13110"
+    },
+    {
+      "adm_cd": "11230760",
+      "adm_nm": "세곡동",
+      "population": "44779"
+    },
+    {
+      "adm_cd": "11230770",
+      "adm_nm": "압구정동",
+      "population": "23188"
+    },
+    {
+      "adm_cd": "11230780",
+      "adm_nm": "청담동",
+      "population": "22333"
+    },
+    {
+      "adm_cd": "11230790",
+      "adm_nm": "대치2동",
+      "population": "36013"
+    },
+    {
+      "adm_cd": "11230800",
+      "adm_nm": "개포2동",
+      "population": "40344"
+    }
+  ],
+  "errCd": 0,
+  "errMsg": "Success",
+  "id": "API_0312",
+  "trId": "jckj_API_0312_1795617215364"
+}

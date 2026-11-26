@@ -1,0 +1,16 @@
+/* 보름달 공통 스타일 */
+body { background: #f7f7fb; }
+
+/* 달 모양: 단계별 클래스만 바꾸면 전환 애니메이션이 일어나게 준비 */
+.moon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #2b2d42;
+    box-shadow: inset 0 0 0 0 #ffe08a;
+    transition: box-shadow 0.8s ease;
+}
+.moon-crescent { box-shadow: inset -14px 0 0 0 #ffe08a; }
+.moon-half     { box-shadow: inset -36px 0 0 0 #ffe08a; }
+.moon-gibbous  { box-shadow: inset -56px 0 0 0 #ffe08a; }
+.moon-full     { box-shadow: inset -72px 0 0 0 #ffe08a; }

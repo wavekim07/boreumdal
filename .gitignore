@@ -1,0 +1,4 @@
+/target/
+# 비밀값: 제출 압축·GitHub에 넣지 않음
+/config/sgis.properties
+/src/main/resources/db.properties
