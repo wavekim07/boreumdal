@@ -54,6 +54,9 @@ public class RegionServlet extends HttpServlet {
             memberDAO.updateRegion(login.getId(), region.getRegionCode());
             login.setRegionCode(region.getRegionCode());
             login.setRegionName(region.getFullName());
+            // 바뀐 시각은 DB 시각(NOW())으로 저장했으므로 DB에서 다시 읽어 세션에 맞춘다
+            Member fresh = memberDAO.findById(login.getId());
+            if (fresh != null) login.setRegionUpdatedAt(fresh.getRegionUpdatedAt());
             resp.sendRedirect(req.getContextPath() + "/feed");
         } catch (Exception e) {
             throw new ServletException(e);

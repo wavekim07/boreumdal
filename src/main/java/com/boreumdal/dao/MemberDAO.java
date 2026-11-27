@@ -12,7 +12,7 @@ import com.boreumdal.util.DBUtil;
 public class MemberDAO {
 
     private static final String SELECT =
-        "SELECT m.id, m.user_id, m.password_hash, m.nickname, m.region_code, m.created_at, "
+        "SELECT m.id, m.user_id, m.password_hash, m.nickname, m.region_code, m.region_updated_at, m.created_at, "
         + "CONCAT(r.sido, ' ', r.sigungu, ' ', r.dong) AS region_name "
         + "FROM members m LEFT JOIN regions r ON r.region_code = m.region_code ";
 
@@ -73,6 +73,8 @@ public class MemberDAO {
                 m.setNickname(rs.getString("nickname"));
                 m.setRegionCode(rs.getString("region_code"));
                 m.setRegionName(rs.getString("region_name"));
+                java.sql.Timestamp ru = rs.getTimestamp("region_updated_at");
+                m.setRegionUpdatedAt(ru == null ? null : ru.toLocalDateTime());
                 m.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
                 return m;
             }
