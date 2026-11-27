@@ -101,6 +101,40 @@ public class PostDAO {
         }
     }
 
+    /**
+     * 피드 후보: 현재 단계는 DB에 없으므로 SQL로는 "보일 수도 있는 글"까지만 고르고, Java에서 정확히 거른다.
+     * - 내 동이 범위 안에 있고 (reach_stage <= 최고 도달 단계) 인 글
+     * - 한 번이라도 보름달이 된 글 (전국)
+     * - 내가 쓴 글
+     * 삭제·숨김 글 제외. keyword가 있으면 내용 검색.
+     */
+    public List<Post> findFeedCandidates(long memberId, String regionCode, String keyword) throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT p.*, CONCAT(r.sido, ' ', r.sigungu, ' ', r.dong) AS origin_name, pr.reach_stage AS my_reach "
+                + "FROM posts p JOIN regions r ON r.region_code = p.origin_region_code "
+                + "LEFT JOIN post_reach pr ON pr.post_id = p.id AND pr.region_code = ? "
+                + "WHERE p.deleted_at IS NULL AND p.hidden = FALSE "
+                + "AND ((pr.reach_stage IS NOT NULL AND pr.reach_stage <= p.max_stage) OR p.max_stage = 4 OR p.member_id = ?)");
+        boolean search = keyword != null && !keyword.isBlank();
+        if (search) sql.append(" AND p.content LIKE ?");
+        sql.append(" ORDER BY p.created_at DESC LIMIT 500");   // 과제 규모 상한 (보고서에 한계로 기록)
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            ps.setString(1, regionCode);
+            ps.setLong(2, memberId);
+            if (search) ps.setString(3, "%" + keyword.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%");
+            List<Post> list = new java.util.ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Post p = map(rs);
+                    int reach = rs.getInt("my_reach");
+                    p.setMyReachStage(rs.wasNull() ? 0 : reach);
+                    list.add(p);
+                }
+            }
+            return list;
+        }
+    }
+
     /** 응원 트랜잭션의 첫 조회: 글 행을 잠근다 (동시 응원 순서 보장). 없거나 삭제된 글이면 null */
     public Post lockForCheer(Connection c, long id) throws SQLException {
         String sql = "SELECT p.*, NULL AS origin_name FROM posts p WHERE p.id = ? AND p.deleted_at IS NULL FOR UPDATE";

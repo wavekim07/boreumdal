@@ -22,3 +22,10 @@ body { background: #f7f7fb; }
     100% { filter: drop-shadow(0 0 0 #ffe08a); }
 }
 .moon-rise { animation: moon-glow 1.2s ease-out; }
+
+/* 피드 목록의 작은 달 */
+.moon.moon-sm { width: 40px; height: 40px; }
+.moon-sm.moon-crescent { box-shadow: inset -8px 0 0 0 #ffe08a; }
+.moon-sm.moon-half     { box-shadow: inset -20px 0 0 0 #ffe08a; }
+.moon-sm.moon-gibbous  { box-shadow: inset -31px 0 0 0 #ffe08a; }
+.moon-sm.moon-full     { box-shadow: inset -40px 0 0 0 #ffe08a; }

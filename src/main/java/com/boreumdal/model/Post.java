@@ -29,6 +29,7 @@ public class Post {
     private Stage currentStage;
     private boolean expired;
     private int cheerCount;
+    private int myReachStage;          // 피드: 내 동이 처음 보이는 단계 (범위 밖 0)
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
@@ -70,6 +71,8 @@ public class Post {
     public void setScore(double score) { this.score = score; }
     public Stage getCurrentStage() { return currentStage; }
     public void setCurrentStage(Stage currentStage) { this.currentStage = currentStage; }
+    public int getMyReachStage() { return myReachStage; }
+    public void setMyReachStage(int myReachStage) { this.myReachStage = myReachStage; }
     public int getCheerCount() { return cheerCount; }
     public void setCheerCount(int cheerCount) { this.cheerCount = cheerCount; }
     public boolean isExpired() { return expired; }

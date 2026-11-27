@@ -31,6 +31,23 @@ public class CheerDAO {
         }
     }
 
+    /** 여러 글의 응원 시각을 한 번에 읽는다 (피드에서 글마다 따로 조회하지 않도록) */
+    public java.util.Map<Long, List<LocalDateTime>> findTimesByPosts(List<Long> postIds) throws SQLException {
+        java.util.Map<Long, List<LocalDateTime>> map = new java.util.HashMap<>();
+        if (postIds.isEmpty()) return map;
+        String marks = String.join(",", java.util.Collections.nCopies(postIds.size(), "?"));
+        String sql = "SELECT post_id, created_at FROM cheers WHERE post_id IN (" + marks + ")";
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < postIds.size(); i++) ps.setLong(i + 1, postIds.get(i));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    map.computeIfAbsent(rs.getLong(1), k -> new ArrayList<>()).add(rs.getTimestamp(2).toLocalDateTime());
+                }
+            }
+        }
+        return map;
+    }
+
     public boolean exists(long postId, long memberId) throws SQLException {
         try (Connection c = DBUtil.getConnection();
              PreparedStatement ps = c.prepareStatement("SELECT 1 FROM cheers WHERE post_id = ? AND member_id = ?")) {
