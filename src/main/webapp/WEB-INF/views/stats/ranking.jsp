@@ -83,7 +83,7 @@
                         <td><c:out value="${g.name()}"/></td>
                         <td class="text-end">${g.posts()}</td>
                         <td class="text-end">${g.posts() == 0 ? '-' : g.avgMaxStage()}</td>
-                        <td class="text-end">${g.posts() == 0 ? '-' : g.fullPercent.toString().concat('%')}</td>
+                        <td class="text-end">${g.posts() == 0 ? '-' : g.fullPercent().toString().concat('%')}</td>
                     </tr>
                 </c:forEach>
                 </tbody>
@@ -104,7 +104,7 @@
                         <td><c:out value="${g.name()}"/></td>
                         <td class="text-end">${g.posts()}</td>
                         <td class="text-end">${g.avgMaxStage()}</td>
-                        <td class="text-end">${g.fullPercent}%</td>
+                        <td class="text-end">${g.fullPercent()}%</td>
                     </tr>
                 </c:forEach>
                 </tbody>

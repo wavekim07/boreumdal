@@ -34,7 +34,7 @@ public class StatsService {
 
     /** 지역 묶음 하나 (시도 또는 작성 동 인구 규모) */
     public record Group(String name, int posts, int full, double avgMaxStage, boolean small) {
-        public int getFullPercent() { return posts == 0 ? 0 : Math.round(full * 100f / posts); }
+        public int fullPercent() { return posts == 0 ? 0 : Math.round(full * 100f / posts); }
     }
 
     public record Stats(Period period, LocalDateTime from, LocalDateTime to, int posts, int cheers, int fullCount,
