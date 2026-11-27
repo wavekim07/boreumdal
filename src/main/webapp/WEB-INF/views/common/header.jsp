@@ -12,6 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/style.css?v=${applicationScope.assetVer}" rel="stylesheet">
+    <script src="${pageContext.request.contextPath}/assets/js/moon.js?v=${applicationScope.assetVer}"></script>
 </head>
 <body>
 <%-- 지금 보고 있는 주소 (forward 된 경우 원래 요청 주소) : 왼쪽 메뉴에서 현재 위치를 강조하는 데 씀 --%>
@@ -24,7 +25,7 @@
                     data-bs-toggle="offcanvas" data-bs-target="#sideMenu" aria-controls="sideMenu" aria-label="메뉴 열기">
                 <i class="bi bi-list"></i>
             </button>
-            <a class="navbar-brand fw-bold" href="${ctx}/feed">🌕 보름달</a>
+            <a class="navbar-brand fw-bold" href="${ctx}/home">🌕 보름달</a>
         </div>
         <div class="d-flex align-items-center gap-2">
             <c:choose>
@@ -62,6 +63,7 @@
             </c:if>
             <nav class="nav flex-column side-nav">
                 <div class="side-label">둘러보기</div>
+                <a class="nav-link ${curPath == '/home' ? 'active' : ''}" href="${ctx}/home"><i class="bi bi-house"></i>홈</a>
                 <a class="nav-link ${curPath == '/feed' ? 'active' : ''}" href="${ctx}/feed"><i class="bi bi-moon-stars"></i>동네 피드</a>
                 <a class="nav-link ${curPath == '/map' ? 'active' : ''}" href="${ctx}/map"><i class="bi bi-map"></i>마음 지도</a>
                 <a class="nav-link ${curPath == '/ranking' ? 'active' : ''}" href="${ctx}/ranking"><i class="bi bi-trophy"></i>이달의 달</a>

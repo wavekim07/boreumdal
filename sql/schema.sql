@@ -116,6 +116,19 @@ CREATE TABLE cheers (
   CONSTRAINT fk_cheers_member FOREIGN KEY (member_id) REFERENCES members (id)
 );
 
+CREATE TABLE comments (
+  id          BIGINT        NOT NULL AUTO_INCREMENT,
+  post_id     BIGINT        NOT NULL,
+  member_id   BIGINT        NOT NULL,
+  content     VARCHAR(300)  NOT NULL,
+  deleted     TINYINT(1)    NOT NULL DEFAULT 0,      -- 지워도 남겨 "이웃 N" 번호 유지
+  created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_comments_post (post_id, id),
+  CONSTRAINT fk_comments_post FOREIGN KEY (post_id) REFERENCES posts (id),
+  CONSTRAINT fk_comments_member FOREIGN KEY (member_id) REFERENCES members (id)
+);
+
 CREATE TABLE reports (
   id           BIGINT       NOT NULL AUTO_INCREMENT,
   post_id      BIGINT       NOT NULL,

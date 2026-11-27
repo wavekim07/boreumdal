@@ -37,7 +37,7 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = req.getSession();
             req.changeSessionId();                 // 로그인 전 세션 ID 재사용 방지
             session.setAttribute("loginUser", member);
-            String next = member.isHasRegion() ? "/feed" : "/me/region";
+            String next = member.isHasRegion() ? "/home" : "/me/region";
             resp.sendRedirect(req.getContextPath() + next);
         } catch (Exception e) {
             throw new ServletException(e);

@@ -30,6 +30,7 @@ public class Post {
     private Stage currentStage;
     private boolean expired;
     private int cheerCount;
+    private int commentCount;          // 피드: 지우지 않은 댓글 수
     private LocalDateTime fallAt;      // 응원이 더 없으면 한 단계 내려가는 시각 (초승달이면 null)
     private LocalDateTime expireAt;    // 응원이 더 없으면 사라지는 시각
     private String fallIn;             // 화면용 "약 3시간"
@@ -91,6 +92,8 @@ public class Post {
     public void setCurrentStage(Stage currentStage) { this.currentStage = currentStage; }
     public int getMyReachStage() { return myReachStage; }
     public void setMyReachStage(int myReachStage) { this.myReachStage = myReachStage; }
+    public int getCommentCount() { return commentCount; }
+    public void setCommentCount(int commentCount) { this.commentCount = commentCount; }
     public int getCheerCount() { return cheerCount; }
     public void setCheerCount(int cheerCount) { this.cheerCount = cheerCount; }
     public boolean isExpired() { return expired; }

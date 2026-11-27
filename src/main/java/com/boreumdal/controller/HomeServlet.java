@@ -21,7 +21,11 @@ public class HomeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         Member login = (Member) req.getSession().getAttribute("loginUser");
-        if (login != null && login.isHasRegion()) {
+        if (login == null) {                       // 처음 온 사람은 안내가 있는 홈으로
+            resp.sendRedirect(req.getContextPath() + "/home");
+            return;
+        }
+        if (login.isHasRegion() && login.isHasRegion()) {
             String q = req.getParameter("q");
             if (q != null && q.strip().length() > 50) q = q.strip().substring(0, 50);
             FeedService.Sort sort = FeedService.Sort.of(req.getParameter("sort"));

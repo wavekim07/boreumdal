@@ -102,6 +102,53 @@
     </div>
 </div>
 
+<%-- 댓글: 이름 대신 "글쓴이"·"이웃 N" (CommentService). 응원 점수에는 들어가지 않는다 --%>
+<section id="comments" class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-bold mb-1">이웃의 한마디 <span class="text-secondary fs-6">${comments.stream().filter(x -> !x.deleted).count()}</span></h5>
+        <p class="small text-secondary mb-3">이름 대신 글쓴이·이웃 번호로 보여요. 댓글은 달의 밝기(응원)에는 들어가지 않아요.</p>
+        <c:if test="${empty comments}">
+            <p class="small text-body-tertiary">아직 댓글이 없어요. 따뜻한 한마디를 남겨 보세요.</p>
+        </c:if>
+        <ul class="list-unstyled comment-list mb-3">
+            <c:forEach var="cm" items="${comments}">
+                <li class="comment ${cm.byAuthor ? 'by-author' : ''} ${cm.mine ? 'mine' : ''}">
+                    <div class="comment-head">
+                        <span class="comment-alias">${cm.alias}</span>
+                        <c:if test="${cm.mine}"><span class="badge text-bg-light">나</span></c:if>
+                        <span class="text-body-tertiary">${cm.timeText}</span>
+                        <c:if test="${cm.mine and not cm.deleted}">
+                            <form class="ms-auto" method="post" action="${pageContext.request.contextPath}/post/comment/delete">
+                                <input type="hidden" name="commentId" value="${cm.id}">
+                                <button class="btn btn-link btn-sm p-0 text-secondary" type="submit">지우기</button>
+                            </form>
+                        </c:if>
+                    </div>
+                    <c:choose>
+                        <c:when test="${cm.deleted}"><div class="comment-body text-body-tertiary fst-italic">지운 댓글이에요.</div></c:when>
+                        <c:otherwise><div class="comment-body"><c:out value="${cm.content}"/></div></c:otherwise>
+                    </c:choose>
+                </li>
+            </c:forEach>
+        </ul>
+        <c:choose>
+            <c:when test="${empty commentBlocked}">
+                <form method="post" action="${pageContext.request.contextPath}/post/comment" class="comment-form">
+                    <input type="hidden" name="postId" value="${post.id}">
+                    <label for="commentContent" class="visually-hidden">댓글</label>
+                    <textarea id="commentContent" name="content" class="form-control" rows="2" maxlength="${commentMax}" required
+                              placeholder="${view.author() ? '이웃에게 답해 보세요' : '따뜻한 한마디를 남겨 주세요'}"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="text-secondary">${commentMax}자까지</small>
+                        <button class="btn btn-sm btn-dark" type="submit">남기기</button>
+                    </div>
+                </form>
+            </c:when>
+            <c:otherwise><p class="small text-secondary mb-0"><c:out value="${commentBlocked}"/></p></c:otherwise>
+        </c:choose>
+    </div>
+</section>
+
 <%-- 퍼지는 범위와 단계 기준: 글 작성 시점에 계산해 저장한 값 --%>
 <h5 class="fw-bold">퍼지는 범위</h5>
 <div class="table-responsive">

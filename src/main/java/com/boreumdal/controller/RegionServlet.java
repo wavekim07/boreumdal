@@ -57,7 +57,7 @@ public class RegionServlet extends HttpServlet {
             // 바뀐 시각은 DB 시각(NOW())으로 저장했으므로 DB에서 다시 읽어 세션에 맞춘다
             Member fresh = memberDAO.findById(login.getId());
             if (fresh != null) login.setRegionUpdatedAt(fresh.getRegionUpdatedAt());
-            resp.sendRedirect(req.getContextPath() + "/feed");
+            resp.sendRedirect(req.getContextPath() + "/home");
         } catch (Exception e) {
             throw new ServletException(e);
         }

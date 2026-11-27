@@ -9,8 +9,8 @@
         <h2 class="fw-bold mb-1">마음 지도</h2>
         <p class="text-secondary mb-0">
             <c:choose>
-                <c:when test="${view == 'local'}">우리 동네 하늘에 떠 있는 달이에요. 달을 누르면 숫자를 볼 수 있어요.</c:when>
-                <c:otherwise>지금 전국 하늘에 떠 있는 달이에요. 시·도 위의 달을 눌러 보세요.</c:otherwise>
+                <c:when test="${view == 'local'}">우리 동네 하늘에 떠 있는 달이에요. 달이나 땅을 누르면 숫자를 볼 수 있어요.</c:when>
+                <c:otherwise>지금 전국 하늘에 떠 있는 달이에요. 시·도 위의 달이나 땅을 눌러 보세요.</c:otherwise>
             </c:choose>
         </p>
     </div>
@@ -69,6 +69,7 @@
                     <div class="small">다른 동네에서 퍼져 와 지금 내 동네에 보이는 달 <strong>${map.arrived()}개</strong></div>
                 </c:if>
                 <div class="d-flex gap-3 mt-2 small text-secondary map-legend" id="legend"></div>
+                <c:if test="${view == 'local'}"><div id="emptyAreas" class="mt-3"></div></c:if>
             </div>
         </div>
         <div class="card border-0 shadow-sm mb-3">

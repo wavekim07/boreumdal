@@ -34,9 +34,24 @@ public class FeedService {
 
     private final PostDAO postDAO = new PostDAO();
     private final CheerDAO cheerDAO = new CheerDAO();
+    private final com.boreumdal.dao.CommentDAO commentDAO = new com.boreumdal.dao.CommentDAO();
 
     /** @param stageFilter 0이면 전체, 1~4면 그 단계만 */
     public Page feed(Member viewer, String keyword, Sort sort, int stageFilter, int page) throws SQLException {
+        List<Post> visible = visibleNow(viewer, keyword, stageFilter);
+
+        // 같은 초에 쓴 글은 번호가 큰 쪽이 나중 글
+        Comparator<Post> latest = Comparator.comparing(Post::getCreatedAt).thenComparingLong(Post::getId).reversed();
+        visible.sort(switch (sort) {
+            case LATEST -> latest;
+            case SCORE -> Comparator.comparingDouble(Post::getScore).reversed().thenComparing(latest);
+            case FADING -> Comparator.comparingDouble(Post::getScore).thenComparing(latest);
+        });
+        return paginate(visible, page);
+    }
+
+    /** 지금 내 동네 하늘에 보이는 글 전부 (내 글 포함, 사라진 달 제외). 홈 화면도 이것을 쓴다 */
+    public List<Post> visibleNow(Member viewer, String keyword, int stageFilter) throws SQLException {
         List<Post> candidates = postDAO.findFeedCandidates(viewer.getId(), viewer.getRegionCode(), keyword);
         List<Long> ids = new ArrayList<>();
         for (Post p : candidates) ids.add(p.getId());
@@ -56,20 +71,19 @@ public class FeedService {
             if (stageFilter >= 1 && stageFilter <= 4 && stage.getLevel() != stageFilter) continue;
             visible.add(p);
         }
+        return visible;
+    }
 
-        // 같은 초에 쓴 글은 번호가 큰 쪽이 나중 글
-        Comparator<Post> latest = Comparator.comparing(Post::getCreatedAt).thenComparingLong(Post::getId).reversed();
-        visible.sort(switch (sort) {
-            case LATEST -> latest;
-            case SCORE -> Comparator.comparingDouble(Post::getScore).reversed().thenComparing(latest);
-            case FADING -> Comparator.comparingDouble(Post::getScore).thenComparing(latest);
-        });
-
+    private Page paginate(List<Post> visible, int page) throws SQLException {
         int total = visible.size();
         int totalPages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
         int current = Math.min(Math.max(1, page), totalPages);
         int from = (current - 1) * PAGE_SIZE;
         List<Post> items = visible.subList(from, Math.min(from + PAGE_SIZE, total));
+        List<Long> pageIds = new ArrayList<>();
+        for (Post p : items) pageIds.add(p.getId());
+        Map<Long, Integer> comments = commentDAO.countByPosts(pageIds);   // 이 페이지 글만 댓글 수 세기
+        for (Post p : items) p.setCommentCount(comments.getOrDefault(p.getId(), 0));
         return new Page(new ArrayList<>(items), current, totalPages, total);
     }
 }

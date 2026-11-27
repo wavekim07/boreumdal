@@ -83,4 +83,34 @@ public class CheerDAO {
             return rs.getTimestamp(1).toLocalDateTime();
         }
     }
+
+    /** 홈: 내가 since 이후 보낸 응원 수 */
+    public int countSentSince(long memberId, LocalDateTime since) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM cheers WHERE member_id = ? AND created_at >= ?")) {
+            ps.setLong(1, memberId);
+            ps.setTimestamp(2, java.sql.Timestamp.valueOf(since));
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    /** 홈: 글 목록 중 내가 이미 응원한 글 번호 */
+    public java.util.Set<Long> cheeredAmong(long memberId, List<Long> postIds) throws SQLException {
+        java.util.Set<Long> result = new java.util.HashSet<>();
+        if (postIds.isEmpty()) return result;
+        String marks = String.join(",", java.util.Collections.nCopies(postIds.size(), "?"));
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "SELECT post_id FROM cheers WHERE member_id = ? AND post_id IN (" + marks + ")")) {
+            ps.setLong(1, memberId);
+            for (int i = 0; i < postIds.size(); i++) ps.setLong(i + 2, postIds.get(i));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) result.add(rs.getLong(1));
+            }
+        }
+        return result;
+    }
 }
