@@ -65,6 +65,14 @@ public class SgisClient {
         }));
     }
 
+    /** 하위 행정구역 목록 + 경계(WKT). pg_yn=1 (2026-11-25 강남구 읍면동으로 확인한 파라미터) */
+    public List<SgisParser.ShapeItem> stageWithShape(String cd) throws IOException, InterruptedException {
+        return SgisParser.parseStageShapes(withToken(() -> {
+            String q = "/addr/stage.json?accessToken=" + enc(accessToken) + "&pg_yn=1";
+            return cd == null ? q : q + "&cd=" + enc(cd);
+        }));
+    }
+
     /** admCd(시군구 또는 일반구 5자리) 바로 아래 읍면동의 인구. key = 읍면동 코드 */
     public Map<String, Integer> population(int year, String admCd) throws IOException, InterruptedException {
         return SgisParser.parsePopulation(withToken(() -> "/stats/searchpopulation.json?accessToken=" + enc(accessToken)

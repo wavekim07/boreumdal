@@ -12,6 +12,7 @@ public class Post {
     private String content;
     private String originRegionName;  // 조회용: 작성 동 이름
     private int maxStage;             // 최고 도달 단계 (통계용 저장값)
+    private int ownerSeenStage;       // 글쓴이가 보관함에서 마지막으로 확인한 최고 단계 (알림용)
     private boolean spreadBlocked;
     private boolean hidden;
     private int audience1;            // 작성 시점 잠재 응원자 수 (초승달·반달·차오르는 달 범위)
@@ -29,6 +30,10 @@ public class Post {
     private Stage currentStage;
     private boolean expired;
     private int cheerCount;
+    private LocalDateTime fallAt;      // 응원이 더 없으면 한 단계 내려가는 시각 (초승달이면 null)
+    private LocalDateTime expireAt;    // 응원이 더 없으면 사라지는 시각
+    private String fallIn;             // 화면용 "약 3시간"
+    private String expireIn;
     private int myReachStage;          // 피드: 내 동이 처음 보이는 단계 (범위 밖 0)
 
     public long getId() { return id; }
@@ -43,6 +48,11 @@ public class Post {
     public void setContent(String content) { this.content = content; }
     public int getMaxStage() { return maxStage; }
     public void setMaxStage(int maxStage) { this.maxStage = maxStage; }
+    public int getOwnerSeenStage() { return ownerSeenStage; }
+    public void setOwnerSeenStage(int ownerSeenStage) { this.ownerSeenStage = ownerSeenStage; }
+    /** 보관함: 마지막으로 본 뒤 더 높이 차오름 */
+    public boolean isNewlyRisen() { return maxStage > ownerSeenStage; }
+    public Stage getMaxStageEnum() { return Stage.ofLevel(Math.max(1, maxStage)); }
     public boolean isSpreadBlocked() { return spreadBlocked; }
     public void setSpreadBlocked(boolean spreadBlocked) { this.spreadBlocked = spreadBlocked; }
     public boolean isHidden() { return hidden; }
@@ -67,6 +77,14 @@ public class Post {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public LocalDateTime getDeletedAt() { return deletedAt; }
     public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
+    public LocalDateTime getFallAt() { return fallAt; }
+    public void setFallAt(LocalDateTime fallAt) { this.fallAt = fallAt; }
+    public LocalDateTime getExpireAt() { return expireAt; }
+    public void setExpireAt(LocalDateTime expireAt) { this.expireAt = expireAt; }
+    public String getFallIn() { return fallIn; }
+    public void setFallIn(String fallIn) { this.fallIn = fallIn; }
+    public String getExpireIn() { return expireIn; }
+    public void setExpireIn(String expireIn) { this.expireIn = expireIn; }
     public double getScore() { return score; }
     public void setScore(double score) { this.score = score; }
     public Stage getCurrentStage() { return currentStage; }

@@ -120,6 +120,35 @@ public class RegionDAO {
         }
     }
 
+    /**
+     * 지역 묶음별 인구 합계 (최신 기준연도). 코드 앞 len 자리로 묶는다. 예: 2 → 시도, 8 → 읍면동.
+     * prefix 가 있으면 그 코드로 시작하는 곳만 (동네 지도: 시군구 코드 5자리)
+     */
+    public java.util.Map<String, Long> populationBy(int len, String prefix) throws SQLException {
+        String sql = "SELECT LEFT(r.region_code, ?) AS g, SUM(p.population) FROM regions r "
+                + "JOIN region_population p ON p.region_code = r.region_code "
+                + "AND p.base_date = (SELECT MAX(base_date) FROM region_population) "
+                + (prefix == null ? "" : "WHERE r.region_code LIKE ? ") + "GROUP BY g";
+        java.util.Map<String, Long> m = new java.util.HashMap<>();
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, len);
+            if (prefix != null) ps.setString(2, prefix + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) m.put(rs.getString(1), rs.getLong(2));
+            }
+        }
+        return m;
+    }
+
+    /** 인구 자료 기준연도 (화면에 "2024년 주민등록 인구"처럼 표시) */
+    public int latestBaseYear() throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT MAX(base_date) FROM region_population");
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
     private static Region map(ResultSet rs) throws SQLException {
         Region r = new Region();
         r.setRegionCode(rs.getString("region_code"));

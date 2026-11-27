@@ -74,6 +74,37 @@ public class MoonCalculator {
         return r.stage() == Stage.CRESCENT && r.score() < MoonRules.EXPIRE_SCORE;
     }
 
+    /**
+     * 앞으로 응원이 더 없을 때의 예상. 점수는 응원 사이에 0.5^(h/12)로만 줄어드므로 정확히 계산된다.
+     * @param fallAt   지금 단계에서 한 단계 내려가는 시각 (초승달이면 null)
+     * @param expireAt 사라지는 시각 = max(작성 + 최소 보장 시간, 점수가 만료 점수 아래로 내려가는 시각)
+     */
+    public record Forecast(LocalDateTime fallAt, LocalDateTime expireAt) {
+    }
+
+    public Forecast forecast(LocalDateTime createdAt, List<LocalDateTime> cheerTimes, LocalDateTime now, Thresholds th) {
+        Result r = evaluate(cheerTimes, now, th);
+        double s = r.score();
+        LocalDateTime fallAt = null;
+        int level = r.stage().getLevel();
+        if (level > 1) {
+            fallAt = after(now, hoursUntil(s, th.entry(level) * MoonRules.FALL_RATIO));
+        }
+        LocalDateTime minEnd = after(createdAt, MoonRules.MIN_LIFETIME_HOURS);
+        LocalDateTime scoreEnd = after(now, hoursUntil(s, MoonRules.EXPIRE_SCORE));
+        return new Forecast(fallAt, scoreEnd.isAfter(minEnd) ? scoreEnd : minEnd);
+    }
+
+    /** 점수 s가 limit 아래로 내려가기까지 걸리는 시간. s·0.5^(h/12) = limit → h = 12·log2(s/limit) */
+    static double hoursUntil(double s, double limit) {
+        if (s <= limit) return 0;
+        return MoonRules.HALF_LIFE_HOURS * (Math.log(s / limit) / Math.log(2));
+    }
+
+    private static LocalDateTime after(LocalDateTime t, double hours) {
+        return t.plusSeconds((long) Math.ceil(hours * 3600));
+    }
+
     private static int fall(int level, double score, Thresholds th) {
         while (level > 1 && score < th.entry(level) * MoonRules.FALL_RATIO) {
             level--;

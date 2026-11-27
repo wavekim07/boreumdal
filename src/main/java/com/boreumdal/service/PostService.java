@@ -21,11 +21,11 @@ public class PostService {
 
     public static final int MAX_LENGTH = 1000;
 
+    private final com.boreumdal.dao.ReportDAO reportDAO = new com.boreumdal.dao.ReportDAO();
     private final PostDAO postDAO = new PostDAO();
     private final CheerDAO cheerDAO = new CheerDAO();
     private final RegionDAO regionDAO = new RegionDAO();
     private final ReachCalculator reachCalculator = new ReachCalculator();
-    private final MoonCalculator moonCalculator = new MoonCalculator();
 
     /** 전국 읍면동은 서비스 중 바뀌지 않으므로 처음 한 번만 읽어 둔다 (수집기를 다시 돌리면 서버 재시작) */
     private static volatile List<Region> regions;
@@ -80,7 +80,7 @@ public class PostService {
 
     /** 글 보기 결과. canView가 false면 화면에 내용을 보여 주지 않는다. */
     public record View(Post post, boolean canView, boolean author, long[][] reach,
-                       String cheerBlockedReason, boolean cheered) {
+                       String cheerBlockedReason, boolean cheered, boolean reported) {
     }
 
     /** 글 한 개를 지금 시각 기준으로 계산해서 돌려준다. 글이 없으면 null */
@@ -91,23 +91,19 @@ public class PostService {
 
         LocalDateTime now = cheerDAO.now();
         List<LocalDateTime> cheers = cheerDAO.findTimes(postId);
-        Thresholds th = p.getThresholds();
-        MoonCalculator.Result r = moonCalculator.evaluate(cheers, now, th);
-        Stage stage = p.isSpreadBlocked() ? Stage.CRESCENT : r.stage();   // 확산 정지 글은 초승달 범위 고정
-        p.setScore(r.score());
-        p.setCurrentStage(stage);
-        p.setExpired(moonCalculator.isExpired(p.getCreatedAt(), cheers, now, th));
-        p.setCheerCount(cheers.size());
+        MoonState.apply(p, cheers, now);                                   // 확산 정지 글은 초승달 범위 고정
+        Stage stage = p.getCurrentStage();
 
         boolean canView = isAuthor || (!p.isHidden() && !p.isExpired() && visibleTo(p, stage, viewer));
-        if (!canView) return new View(p, false, isAuthor, null, null, false);
+        if (!canView) return new View(p, false, isAuthor, null, null, false, false);
 
         // 응원 버튼 표시용 (실제 저장 때 CheerService가 DB 값으로 다시 확인한다)
         boolean cheered = viewer != null && cheerDAO.exists(postId, viewer.getId());
         String blocked = viewer == null ? "로그인해 주세요."
                 : CheerRules.reason(p, stage, p.isExpired(), viewer.getId(), viewer.getRegionCode(),
                         viewer.getRegionUpdatedAt(), postDAO.reachStageOf(postId, viewer.getRegionCode()));
-        return new View(p, true, isAuthor, postDAO.reachSummary(postId), blocked, cheered);
+        boolean reported = viewer != null && !isAuthor && reportDAO.exists(postId, viewer.getId());
+        return new View(p, true, isAuthor, postDAO.reachSummary(postId), blocked, cheered, reported);
     }
 
     /** 지금 단계에서 viewer의 동네에 보이는가: 보름달이면 전국, 아니면 내 동이 처음 보이는 단계 <= 현재 단계 */

@@ -35,6 +35,7 @@ public class PostViewServlet extends HttpServlet {
             }
             req.setAttribute("view", view);
             req.setAttribute("post", view.post());
+            req.setAttribute("reasons", com.boreumdal.service.ReportService.REASONS);
             req.getRequestDispatcher("/WEB-INF/views/post/view.jsp").forward(req, resp);
         } catch (Exception e) {
             throw new ServletException(e);

@@ -30,7 +30,7 @@ public class PostWriteServlet extends HttpServlet {
         String content = req.getParameter("content");
         try {
             long id = postService.write(login, content);
-            resp.sendRedirect(req.getContextPath() + "/post/view?id=" + id);
+            resp.sendRedirect(req.getContextPath() + "/post/view?id=" + id + "&new=1");
         } catch (IllegalArgumentException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("content", content);

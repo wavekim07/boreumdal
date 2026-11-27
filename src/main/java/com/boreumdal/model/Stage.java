@@ -30,6 +30,11 @@ public enum Stage {
         };
     }
 
+    /** 한 단계 아래 (초승달이면 초승달) */
+    public Stage getLower() {
+        return level == 1 ? this : ofLevel(level - 1);
+    }
+
     public static Stage ofLevel(int level) {
         for (Stage s : values()) {
             if (s.level == level) return s;

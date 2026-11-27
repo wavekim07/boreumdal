@@ -29,3 +29,144 @@ body { background: #f7f7fb; }
 .moon-sm.moon-half     { box-shadow: inset -20px 0 0 0 #ffe08a; }
 .moon-sm.moon-gibbous  { box-shadow: inset -31px 0 0 0 #ffe08a; }
 .moon-sm.moon-full     { box-shadow: inset -40px 0 0 0 #ffe08a; }
+
+/* ── 왼쪽 메뉴 레이아웃 ─────────────────────────────── */
+:root {
+    --night: #1d1f33;       /* 메뉴 배경: 밤하늘 */
+    --night-2: #2b2d42;
+    --moonlight: #ffe08a;   /* 강조색: 달빛 (달 모양과 같은 색) */
+    --side-w: 232px;
+}
+.layout { display: flex; align-items: flex-start; }
+.content { flex: 1; min-width: 0; padding: 1.5rem 1rem; max-width: 1080px; margin: 0 auto; }
+@media (min-width: 992px) {
+    .content { padding: 2rem 2.5rem; }
+    .layout { min-height: calc(100vh - 56px); align-items: stretch; }
+    .side-menu { width: var(--side-w); flex-shrink: 0; }
+    /* 메뉴 배경은 페이지 끝까지, 메뉴 내용은 스크롤해도 화면에 붙어 있게 */
+    .side-menu .offcanvas-body { position: sticky; top: 56px; max-height: calc(100vh - 56px); overflow-y: auto; }
+}
+/* Bootstrap은 넓은 화면에서 offcanvas-lg 배경을 투명(!important)으로 바꾸므로 같은 강도로 덮어씀 */
+.side-menu, .side-menu.offcanvas-lg { background-color: var(--night) !important; color: #d9dbea; }
+.side-menu .offcanvas-header { border-bottom: 1px solid rgba(255,255,255,.08); }
+.side-menu .offcanvas-body { padding: 1.25rem 1rem; display: flex; }
+.side-region {
+    display: block; padding: .6rem .75rem; margin-bottom: .75rem; border-radius: .5rem;
+    background: var(--night-2); color: var(--moonlight); text-decoration: none; font-size: .875rem;
+}
+.side-region:hover { color: #fff; }
+.side-label { font-size: .72rem; letter-spacing: .08em; color: #8b8fa8; margin: 1rem .75rem .35rem; }
+.side-nav .nav-link {
+    color: #d9dbea; border-radius: .5rem; padding: .5rem .75rem; display: flex; align-items: center; gap: .6rem;
+}
+.side-nav .nav-link i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
+.side-nav .nav-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.side-nav .nav-link.active { background: rgba(255,224,138,.14); color: var(--moonlight); font-weight: 600; }
+
+/* ── 마음 지도 (2.5D) ─────────────────────────────────── */
+.map-stage {
+    --rx: 0deg; --rz: 0deg;
+    position: relative; border-radius: 1rem; overflow: hidden; padding: 2rem 1.5rem;
+    background:
+        radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+        radial-gradient(1px 1px at 72% 12%, #fff6 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 88% 40%, #fff7 50%, transparent 51%),
+        radial-gradient(1px 1px at 30% 70%, #fff5 50%, transparent 51%),
+        radial-gradient(1px 1px at 55% 30%, #fff6 50%, transparent 51%),
+        radial-gradient(ellipse at 50% 0%, #2d3160 0%, #12142a 70%);
+    perspective: 1600px; user-select: none; touch-action: pan-y;
+}
+.map-stage.tilted { --rx: 56deg; --rz: -10deg; padding: 0 1.5rem 3rem; cursor: grab; }
+.map-plane {
+    position: relative; width: 100%; max-width: 640px; margin: 0 auto;
+    transform: rotateX(var(--rx)) rotateZ(var(--rz)); transform-style: preserve-3d;
+    transition: transform .8s ease;
+}
+.map-stage.tilted .map-plane { margin-top: -8%; margin-bottom: -14%; }
+.map-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.map-side path { fill: #0b0c1a; }
+.map-top .area {
+    fill: color-mix(in srgb, #6b70c0 var(--heat), #262948);
+    /* 좌표가 미터(수십만) 단위라 굵기를 %로 주면 엄청 굵어진다 → 화면 픽셀 기준(non-scaling-stroke) 1px */
+    stroke: #8b8fd4; stroke-opacity: .5; stroke-width: 1px; vector-effect: non-scaling-stroke;
+    cursor: pointer; transition: fill .3s;
+}
+.map-top .area:hover { fill: #6a70bd; }
+.map-top .area.selected { stroke: #ffe08a; stroke-opacity: 1; stroke-width: 2px; }
+.map-top .area.reach-3 { fill: #ffe08a33; }
+.map-top .area.reach-2 { fill: #ffe08a66; }
+.map-top .area.reach-1 { fill: #ffe08aa6; }
+.map-top .area.mine { stroke: #ffe08a; stroke-opacity: 1; stroke-width: 2.5px; }
+.map-outline { stroke: #ffe08a99; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.map-svg path { vector-effect: non-scaling-stroke; }
+
+.map-pins { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.pin {
+    position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none;
+    transform-style: preserve-3d; pointer-events: auto;
+    /* 바닥(지도)의 기울기를 거꾸로 돌려 달이 늘 정면을 보게 세운다 */
+    transform: rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx)));
+    transition: transform .8s ease;
+}
+.pin-body {
+    position: absolute; left: 0; bottom: 0; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; cursor: pointer;
+}
+.pin-body svg { filter: drop-shadow(0 0 6px #ffe08a66); transition: transform .2s; }
+.pin.empty .pin-body svg { filter: none; opacity: .75; }
+.pin:hover .pin-body svg, .pin:focus-visible .pin-body svg { transform: scale(1.15); }
+.pin-beam { width: 2px; height: 22px; background: linear-gradient(#ffe08acc, #ffe08a00); }
+.map-stage:not(.tilted) .pin-beam { height: 4px; }
+.pin.empty .pin-beam { background: linear-gradient(#8b8fa8aa, #8b8fa800); height: 10px; }
+.pin-count {
+    position: absolute; top: -4px; left: calc(100% - 4px); min-width: 18px; padding: 0 5px; border-radius: 9px;
+    background: #12142a; color: #ffe08a; border: 1px solid #ffe08a88;
+    font-size: 11px; font-weight: 700; line-height: 16px;
+}
+.pin-body > svg + .pin-count { margin-left: 0; }
+.pin-label {
+    position: absolute; top: 100%; margin-top: 2px; white-space: nowrap;
+    font-size: 11px; color: #e7e8f5; text-shadow: 0 1px 2px #000;
+}
+.map-stage[data-view="local"] .pin-label { font-size: 10px; }
+.map-legend { flex-wrap: wrap; row-gap: .25rem; }
+.map-legend > span { white-space: nowrap; }
+.map-legend svg { vertical-align: middle; }
+.map-svg { filter: drop-shadow(0 0 18px #6b70c055); }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.swatch.reach-1 { background: #ffe08aa6; }
+.swatch.reach-2 { background: #ffe08a66; }
+.swatch.reach-3 { background: #ffe08a33; border: 1px solid #ffe08a55; }
+@media (prefers-reduced-motion: reduce) { .map-plane, .pin { transition: none; } }
+
+/* ── 이달의 달 ───────────────────────────────────────── */
+.stat-tile { background: #fff; border-radius: .75rem; padding: 1rem 1.25rem; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075); }
+.stat-label { font-size: .8rem; color: #6c757d; }
+.stat-value { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-list .list-group-item::before { font-weight: 700; color: #8b8fa8; min-width: 1.5rem; }
+.rank-list .rank-top::before { color: #c99a00; }
+.table td, .table th { font-variant-numeric: tabular-nums; }
+.hour-chart { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-bottom: 18px; position: relative; }
+.hour-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+.hour-bar { background: #6b70c0; border-radius: 3px 3px 0 0; min-height: 1px; }
+.hour-col:hover .hour-bar { background: #c99a00; }
+.hour-label { position: absolute; bottom: -18px; left: 0; font-size: 11px; color: #6c757d; }
+
+/* ── 처음 온 사람용 안내 ─────────────────────────────── */
+.intro {
+    position: relative; overflow: hidden; border-radius: 1.25rem; padding: 2.5rem 2rem; color: #e7e8f5;
+    background: radial-gradient(ellipse at 80% 0%, #2d3160 0%, #12142a 70%);
+}
+.intro h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.25; color: #fff; }
+.intro-lead { color: #b9bbd6; font-size: 1.05rem; }
+.intro-moon { position: absolute; right: 2rem; top: 2rem; width: 110px; height: 110px; box-shadow: inset -110px 0 0 0 #ffe08a; filter: drop-shadow(0 0 30px #ffe08a88); }
+.intro-steps { padding-left: 1.2rem; max-width: 560px; }
+.intro-steps li { margin-bottom: .5rem; color: #d9dbea; }
+.intro-steps strong { color: #ffe08a; }
+.intro-phases { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1.5rem; }
+.intro-phases > div { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+.intro-phases small { color: #8b8fa8; }
+@media (max-width: 575.98px) { .intro { padding: 2rem 1.25rem; } .intro-moon { width: 64px; height: 64px; right: 1rem; top: 1rem; box-shadow: inset -64px 0 0 0 #ffe08a; } }
+
+/* 표본이 적은 줄 흐리게 (Bootstrap 표는 칸마다 글자색을 정하므로 칸에 적용) */
+tr.text-body-tertiary > td { opacity: .5; }

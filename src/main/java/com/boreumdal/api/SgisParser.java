@@ -32,6 +32,20 @@ public final class SgisParser {
         return list;
     }
 
+    /** stage.json(pg_yn=1) 한 줄: 코드, 이름, 중심 좌표, 경계 WKT(UTM-K) */
+    public record ShapeItem(String cd, String name, double x, double y, String wkt) {
+    }
+
+    public static List<ShapeItem> parseStageShapes(JsonObject json) {
+        List<ShapeItem> list = new ArrayList<>();
+        for (JsonElement e : results(json)) {
+            JsonObject o = e.getAsJsonObject();
+            list.add(new ShapeItem(text(o, "cd"), text(o, "addr_name"),
+                    number(o, "x_coor"), number(o, "y_coor"), text(o, "pg")));
+        }
+        return list;
+    }
+
     public static Map<String, Integer> parsePopulation(JsonObject json) {
         Map<String, Integer> map = new HashMap<>();
         for (JsonElement e : results(json)) {

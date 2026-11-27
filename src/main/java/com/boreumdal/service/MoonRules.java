@@ -44,4 +44,13 @@ public final class MoonRules {
     /** 만료: 최소 보장 시간(시간)과 만료 점수 (제안값으로 진행, 2026-11-26) */
     public static final double MIN_LIFETIME_HOURS = 24.0;
     public static final double EXPIRE_SCORE = 0.5;
+
+    /**
+     * 신고 기준 (2026-11-27 파도김 결정).
+     * 3건 → 확산 정지: 응원 최소 인원(3명)과 같은 기준. 세 사람이 같은 판단이면 한 사람의 장난이 아니다.
+     *        초승달 범위에 묶이고 점수는 계속 줄어 자연히 저문다.
+     * 5건 → 숨김: 글을 바로 안 보이게 하는 더 무거운 조치라 더 많은 사람의 동의가 필요하다.
+     */
+    public static final int REPORT_SPREAD_BLOCK = 3;
+    public static final int REPORT_HIDE = 5;
 }

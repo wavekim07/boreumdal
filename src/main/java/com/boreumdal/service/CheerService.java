@@ -22,7 +22,8 @@ import com.boreumdal.util.DBUtil;
 public class CheerService {
 
     /** 응원 결과 (화면에 JSON으로 보냄) */
-    public record Result(boolean ok, String message, Stage stage, Stage before, double score, int cheerCount) {
+    public record Result(boolean ok, String message, Stage stage, Stage before, double score, int cheerCount,
+                         String fallIn, String expireIn) {
     }
 
     private final PostDAO postDAO = new PostDAO();
@@ -64,9 +65,11 @@ public class CheerService {
                 MoonCalculator.Result after = calc.evaluate(cheers, now, th);
                 postDAO.raiseMaxStage(c, postId, after.maxStage().getLevel());
                 c.commit();
+                MoonCalculator.Forecast f = calc.forecast(p.getCreatedAt(), cheers, now, th);
+                String fallIn = after.stage() == Stage.CRESCENT || f.fallAt() == null ? null : MoonState.remain(now, f.fallAt());
                 return new Result(true, after.stage().getLevel() > before.stage().getLevel()
                         ? "달이 차올라 " + after.stage().getEmoji() + " " + after.stage().getLabel() + "이 됐어요!" : "응원했어요.",
-                        after.stage(), before.stage(), after.score(), cheers.size());
+                        after.stage(), before.stage(), after.score(), cheers.size(), fallIn, MoonState.remain(now, f.expireAt()));
             } catch (SQLException | RuntimeException e) {
                 c.rollback();
                 throw e;
@@ -75,6 +78,6 @@ public class CheerService {
     }
 
     private static Result fail(String message) {
-        return new Result(false, message, null, null, 0, 0);
+        return new Result(false, message, null, null, 0, 0, null, null);
     }
 }

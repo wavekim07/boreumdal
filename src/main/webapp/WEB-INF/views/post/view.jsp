@@ -3,6 +3,29 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
+<c:if test="${not empty param.notice}">
+    <div class="alert alert-light border shadow-sm" role="status"><c:out value="${param.notice}"/></div>
+</c:if>
+<c:if test="${view.author() and (post.hidden or post.spreadBlocked)}">
+    <div class="alert alert-secondary" role="status">
+        ${post.hidden ? '신고가 5건 이상이라 이 글은 다른 사람에게 보이지 않아요.' : '신고가 3건 이상이라 이 글은 더 퍼지지 않고 내 동네에만 보여요.'}
+    </div>
+</c:if>
+<c:if test="${param['new'] == '1' and view.author()}">
+    <div class="alert alert-warning border-0 shadow-sm d-flex gap-3 align-items-center" role="status">
+        <div class="fs-3">🌒</div>
+        <div>
+            <div class="fw-bold">달을 띄웠어요!</div>
+            <div class="small">
+                지금 <c:out value="${post.originRegionName}"/>에서
+                이 글을 보고 응원할 수 있는 이웃은 <strong><fmt:formatNumber value="${post.audience1}"/>명</strong>이에요.
+                응원을 <fmt:formatNumber value="${post.entryHalf}"/>점만큼 받으면 🌓 반달이 되어 주변까지
+                동네 <fmt:formatNumber value="${view.reach()[2][0]}"/>곳에 보여요.
+            </div>
+        </div>
+    </div>
+</c:if>
+
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
         <div class="d-flex align-items-center gap-3 mb-3">
@@ -12,8 +35,17 @@
                 <small class="text-secondary">
                     <c:out value="${post.originRegionName}"/>에서 떠오름 ·
                     ${post.createdAt.toString().replace('T', ' ')} ·
-                    응원 <span id="cheerCount">${post.cheerCount}</span> · 점수 <span id="score"><fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></span>
+                    응원 <span id="cheerCount">${post.cheerCount}</span>
+                    <span class="text-body-tertiary" title="응원 점수: 응원 하나가 1점, 12시간마다 절반으로 줄어요"> · 점수 <span id="score"><fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></span></span>
                 </small>
+                <c:if test="${not post.expired}">
+                    <div id="remain" class="small mt-1 text-body-secondary">
+                        <i class="bi bi-hourglass-split"></i>
+                        응원이 더 없으면
+                        <span id="fallPart" class="${empty post.fallIn ? 'd-none' : ''}"><strong id="fallIn">${post.fallIn}</strong> 뒤 <span id="lowerLabel">${post.currentStage.lower.emoji} ${post.currentStage.lower.label}</span>로 기울고,</span>
+                        <strong id="expireIn">${post.expireIn}</strong> 뒤 저물어요.
+                    </div>
+                </c:if>
                 <c:if test="${view.author()}"><span class="badge text-bg-light ms-1">내 글</span></c:if>
                 <c:if test="${post.expired}"><span class="badge text-bg-secondary ms-1">사라진 달</span></c:if>
             </div>
@@ -34,7 +66,39 @@
                 </c:otherwise>
             </c:choose>
             <small id="cheerMsg" class="text-secondary" role="status"></small>
+            <c:if test="${not view.author() and not empty sessionScope.loginUser}">
+                <c:choose>
+                    <c:when test="${view.reported()}">
+                        <span class="ms-auto small text-secondary"><i class="bi bi-flag-fill"></i> 신고했어요</span>
+                    </c:when>
+                    <c:otherwise>
+                        <button class="btn btn-link btn-sm text-secondary ms-auto" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#reportForm" aria-expanded="false" aria-controls="reportForm">
+                            <i class="bi bi-flag"></i> 신고
+                        </button>
+                    </c:otherwise>
+                </c:choose>
+            </c:if>
         </div>
+        <c:if test="${not view.author() and not view.reported() and not empty sessionScope.loginUser}">
+            <%-- 신고: 3건이면 더 퍼지지 않고, 5건이면 숨겨진다 (MoonRules) --%>
+            <form id="reportForm" class="collapse mt-3 border-top pt-3" method="post" action="${pageContext.request.contextPath}/post/report">
+                <input type="hidden" name="postId" value="${post.id}">
+                <div class="small fw-semibold mb-2">어떤 점이 문제인가요?</div>
+                <div class="d-flex flex-wrap gap-3 mb-2">
+                    <c:forEach var="r" items="${reasons}" varStatus="s">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="reason" id="reason${s.index}" value="${r.key}" required>
+                            <label class="form-check-label small" for="reason${s.index}">${r.value}</label>
+                        </div>
+                    </c:forEach>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">신고하기</button>
+                    <small class="text-secondary">신고가 3건 모이면 더 퍼지지 않고, 5건이면 숨겨져요. 한 글에 한 번만 할 수 있어요.</small>
+                </div>
+            </form>
+        </c:if>
     </div>
 </div>
 

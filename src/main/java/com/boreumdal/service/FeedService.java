@@ -34,7 +34,6 @@ public class FeedService {
 
     private final PostDAO postDAO = new PostDAO();
     private final CheerDAO cheerDAO = new CheerDAO();
-    private final MoonCalculator calc = new MoonCalculator();
 
     /** @param stageFilter 0이면 전체, 1~4면 그 단계만 */
     public Page feed(Member viewer, String keyword, Sort sort, int stageFilter, int page) throws SQLException {
@@ -47,13 +46,8 @@ public class FeedService {
         List<Post> visible = new ArrayList<>();
         for (Post p : candidates) {
             List<LocalDateTime> times = cheers.getOrDefault(p.getId(), List.of());
-            Thresholds th = p.getThresholds();
-            MoonCalculator.Result r = calc.evaluate(times, now, th);
-            Stage stage = p.isSpreadBlocked() ? Stage.CRESCENT : r.stage();
-            p.setScore(r.score());
-            p.setCurrentStage(stage);
-            p.setCheerCount(times.size());
-            p.setExpired(calc.isExpired(p.getCreatedAt(), times, now, th));
+            MoonState.apply(p, times, now);
+            Stage stage = p.getCurrentStage();
             if (p.isExpired()) continue;                                  // 사라진 달은 피드에서 뺌
             boolean mine = p.getMemberId() == viewer.getId();
             boolean reaches = stage == Stage.FULL

@@ -33,6 +33,23 @@ CREATE TABLE region_population (
   CONSTRAINT fk_pop_region FOREIGN KEY (region_code) REFERENCES regions (region_code)
 );
 
+-- 마음 지도용 행정구역 경계 (SGIS addr/stage.json pg_yn=1 → 점을 줄여 SVG 경로로, SgisBoundaryCollector)
+CREATE TABLE region_shapes (
+  code          VARCHAR(8)   NOT NULL,            -- SGIS 코드: 시도 2자리 / 시군구·일반구 5자리 / 읍면동 8자리
+  level         TINYINT      NOT NULL,            -- 1 시도, 2 시군구·일반구, 3 읍면동
+  parent_code   VARCHAR(8)   NULL,                -- 바로 위 단위 코드 (시도는 NULL)
+  name          VARCHAR(50)  NOT NULL,
+  center_x      DOUBLE       NOT NULL,            -- SGIS가 준 중심 좌표 (UTM-K 미터)
+  center_y      DOUBLE       NOT NULL,
+  point_count   INT          NOT NULL,            -- 줄인 뒤 점 개수
+  svg_path      MEDIUMTEXT   NOT NULL,            -- "M x -y L ... Z" (UTM-K 미터, y 뒤집음)
+  source        VARCHAR(50)  NOT NULL DEFAULT 'SGIS addr/stage pg_yn=1',
+  collected_at  DATETIME     NOT NULL,
+  PRIMARY KEY (code),
+  KEY idx_shapes_level (level),
+  KEY idx_shapes_parent (parent_code)
+);
+
 CREATE TABLE members (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
   user_id       VARCHAR(30)  NOT NULL,
@@ -52,6 +69,7 @@ CREATE TABLE posts (
   origin_region_code CHAR(8)   NOT NULL,
   content            VARCHAR(1000) NOT NULL,
   max_stage          TINYINT   NOT NULL DEFAULT 1,  -- 최고 도달 단계 (1 초승달 ~ 4 보름달)
+  owner_seen_stage   TINYINT   NOT NULL DEFAULT 1,  -- 글쓴이가 보관함에서 마지막으로 확인한 최고 단계 (알림용)
   spread_blocked     BOOLEAN   NOT NULL DEFAULT FALSE,
   hidden             BOOLEAN   NOT NULL DEFAULT FALSE,
   -- 글 작성 시점 스냅샷: 단계별 범위의 잠재 응원자 수(작성자 제외, 작성 시각 전에 동네를 정한 회원)

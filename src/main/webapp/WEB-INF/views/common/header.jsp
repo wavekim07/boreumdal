@@ -14,42 +14,66 @@
     <link href="${pageContext.request.contextPath}/assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-body-tertiary shadow-sm">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="${pageContext.request.contextPath}/feed">🌕 보름달</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/feed">동네 피드</a></li>
-                <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/status">상태 확인</a></li>
-                <c:choose>
-                    <c:when test="${not empty sessionScope.loginUser}">
-                        <li class="nav-item"><a class="nav-link fw-semibold" href="${pageContext.request.contextPath}/post/write">🌒 달 띄우기</a></li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="${pageContext.request.contextPath}/me/region">
-                                <i class="bi bi-geo-alt"></i>
-                                <c:choose>
-                                    <c:when test="${sessionScope.loginUser.hasRegion}"><c:out value="${sessionScope.loginUser.regionName}"/></c:when>
-                                    <c:otherwise>내 동네 설정</c:otherwise>
-                                </c:choose>
-                            </a>
-                        </li>
-                        <li class="nav-item"><span class="nav-link fw-semibold"><c:out value="${sessionScope.loginUser.nickname}"/></span></li>
-                        <li class="nav-item">
-                            <form method="post" action="${pageContext.request.contextPath}/logout" class="d-inline">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">로그아웃</button>
-                            </form>
-                        </li>
-                    </c:when>
-                    <c:otherwise>
-                        <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/login">로그인</a></li>
-                        <li class="nav-item"><a class="btn btn-warning btn-sm" href="${pageContext.request.contextPath}/signup">회원가입</a></li>
-                    </c:otherwise>
-                </c:choose>
-            </ul>
+<%-- 지금 보고 있는 주소 (forward 된 경우 원래 요청 주소) : 왼쪽 메뉴에서 현재 위치를 강조하는 데 씀 --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="curPath" value="${not empty requestScope['jakarta.servlet.forward.servlet_path'] ? requestScope['jakarta.servlet.forward.servlet_path'] : pageContext.request.servletPath}"/>
+<nav class="navbar bg-body-tertiary shadow-sm sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#sideMenu" aria-controls="sideMenu" aria-label="메뉴 열기">
+                <i class="bi bi-list"></i>
+            </button>
+            <a class="navbar-brand fw-bold" href="${ctx}/feed">🌕 보름달</a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <c:choose>
+                <c:when test="${not empty sessionScope.loginUser}">
+                    <span class="fw-semibold small"><c:out value="${sessionScope.loginUser.nickname}"/></span>
+                    <form method="post" action="${ctx}/logout" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">로그아웃</button>
+                    </form>
+                </c:when>
+                <c:otherwise>
+                    <a class="btn btn-link btn-sm text-decoration-none" href="${ctx}/login">로그인</a>
+                    <a class="btn btn-warning btn-sm" href="${ctx}/signup">회원가입</a>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
 </nav>
-<main class="container my-4">
+<div class="layout">
+    <%-- 왼쪽 메뉴: 넓은 화면에서는 늘 보이고, 좁은 화면(휴대폰)에서는 ☰ 버튼으로 여닫는다 (Bootstrap offcanvas-lg) --%>
+    <aside class="offcanvas-lg offcanvas-start side-menu" tabindex="-1" id="sideMenu" aria-labelledby="sideMenuLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="sideMenuLabel">🌕 보름달</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sideMenu" aria-label="닫기"></button>
+        </div>
+        <div class="offcanvas-body flex-column">
+            <c:if test="${not empty sessionScope.loginUser}">
+                <a class="side-region" href="${ctx}/me/region">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <c:choose>
+                        <c:when test="${sessionScope.loginUser.hasRegion}"><c:out value="${sessionScope.loginUser.regionName}"/></c:when>
+                        <c:otherwise>내 동네를 정해 주세요</c:otherwise>
+                    </c:choose>
+                </a>
+                <a class="btn btn-warning w-100 fw-semibold mb-3" href="${ctx}/post/write">🌒 달 띄우기</a>
+            </c:if>
+            <nav class="nav flex-column side-nav">
+                <div class="side-label">둘러보기</div>
+                <a class="nav-link ${curPath == '/feed' ? 'active' : ''}" href="${ctx}/feed"><i class="bi bi-moon-stars"></i>동네 피드</a>
+                <a class="nav-link ${curPath == '/map' ? 'active' : ''}" href="${ctx}/map"><i class="bi bi-map"></i>마음 지도</a>
+                <a class="nav-link ${curPath == '/ranking' ? 'active' : ''}" href="${ctx}/ranking"><i class="bi bi-trophy"></i>이달의 달</a>
+                <c:if test="${not empty sessionScope.loginUser}">
+                    <div class="side-label">내 공간</div>
+                    <a class="nav-link ${curPath == '/me/posts' ? 'active' : ''}" href="${ctx}/me/posts"><i class="bi bi-archive"></i>내 달 보관함
+                        <c:if test="${requestScope.risenCount > 0}"><span class="badge rounded-pill text-bg-warning ms-auto" title="새로 차오른 내 달">🌙 ${requestScope.risenCount}</span></c:if>
+                    </a>
+                    <a class="nav-link ${curPath == '/me/region' ? 'active' : ''}" href="${ctx}/me/region"><i class="bi bi-geo-alt"></i>내 동네 설정</a>
+                </c:if>
+                <%-- "상태 확인"(/status)은 개발·시연용이라 메뉴에서는 뺐다. 주소로 직접 들어가면 그대로 쓸 수 있다 --%>
+            </nav>
+        </div>
+    </aside>
+<main class="content">

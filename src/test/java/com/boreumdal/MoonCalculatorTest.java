@@ -96,4 +96,27 @@ class MoonCalculatorTest {
     void 하락비율은_유지시간과_반감기로_계산() {
         assertEquals(Math.pow(0.5, MoonRules.MIN_HOLD_HOURS / MoonRules.HALF_LIFE_HOURS), MoonRules.FALL_RATIO, 1e-12);
     }
+
+    @Test
+    void 예상_응원없는_새글은_24시간뒤_저묾() {
+        MoonCalculator.Forecast f = calc.forecast(t0, List.of(), t0.plusHours(1), th);
+        assertNull(f.fallAt());
+        assertEquals(t0.plusHours(24), f.expireAt());
+    }
+
+    @Test
+    void 예상_반달은_6시간뒤_기울고_약31시간뒤_저묾() {
+        // 진입 3점, 응원 3개를 한꺼번에 → 반달, 점수 3. 3 → 3×FALL_RATIO 는 6시간 (FALL_RATIO = 0.5^(6/12))
+        Thresholds small = new Thresholds(3, 6, 9);
+        List<LocalDateTime> cheers = cheersAt(t0, 3);
+        MoonCalculator.Forecast f = calc.forecast(t0, cheers, t0, small);
+        assertEquals(0, java.time.Duration.between(t0.plusHours(6), f.fallAt()).toSeconds(), 1);
+        // 점수 3 → 0.5 까지 12·log2(6) ≈ 31.02시간 (24시간 최소 보장보다 김)
+        assertEquals(12 * Math.log(6) / Math.log(2) * 60, java.time.Duration.between(t0, f.expireAt()).toMinutes(), 1);
+        // 예상 시각 1분 전엔 살아 있고, 1분 뒤엔 만료 (예상과 실제 규칙이 같음)
+        assertFalse(calc.isExpired(t0, cheers, f.expireAt().minusMinutes(1), small));
+        assertTrue(calc.isExpired(t0, cheers, f.expireAt().plusMinutes(1), small));
+        assertEquals(Stage.HALF, calc.currentStage(cheers, f.fallAt().minusMinutes(1), small));
+        assertEquals(Stage.CRESCENT, calc.currentStage(cheers, f.fallAt().plusMinutes(1), small));
+    }
 }

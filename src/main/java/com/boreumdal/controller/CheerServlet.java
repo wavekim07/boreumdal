@@ -47,6 +47,9 @@ public class CheerServlet extends HttpServlet {
                 body.put("rose", r.stage().getLevel() > r.before().getLevel());
                 body.put("score", Math.round(r.score() * 100) / 100.0);
                 body.put("cheerCount", r.cheerCount());
+                body.put("fallIn", r.fallIn());          // 초승달이면 null
+                body.put("expireIn", r.expireIn());
+                body.put("lowerLabel", r.stage().getLower().getEmoji() + " " + r.stage().getLower().getLabel());
             } else {
                 resp.setStatus(HttpServletResponse.SC_CONFLICT);
             }

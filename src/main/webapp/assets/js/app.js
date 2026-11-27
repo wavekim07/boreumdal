@@ -25,6 +25,16 @@
             document.getElementById('stageLabel').textContent = data.stageLabel;
             document.getElementById('cheerCount').textContent = data.cheerCount;
             document.getElementById('score').textContent = data.score;
+            // 남은 시간도 서버가 다시 계산한 값으로 바꿈
+            const fallPart = document.getElementById('fallPart');
+            if (fallPart) {
+                fallPart.classList.toggle('d-none', !data.fallIn);
+                if (data.fallIn) {
+                    document.getElementById('fallIn').textContent = data.fallIn;
+                    document.getElementById('lowerLabel').textContent = data.lowerLabel;
+                }
+                document.getElementById('expireIn').textContent = data.expireIn;
+            }
             btn.textContent = '🌙 응원했어요';
         } catch (e) {
             msg.textContent = '응원을 보내지 못했어요. 잠시 후 다시 시도해 주세요.';

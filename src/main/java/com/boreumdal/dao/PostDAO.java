@@ -146,6 +146,17 @@ public class PostDAO {
         }
     }
 
+    /** 신고 결과 반영. 한 번 켜진 확산 정지·숨김은 신고로 꺼지지 않는다 (OR) */
+    public void applyReportFlags(Connection c, long id, boolean spreadBlocked, boolean hidden) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "UPDATE posts SET spread_blocked = spread_blocked OR ?, hidden = hidden OR ? WHERE id = ?")) {
+            ps.setBoolean(1, spreadBlocked);
+            ps.setBoolean(2, hidden);
+            ps.setLong(3, id);
+            ps.executeUpdate();
+        }
+    }
+
     /** 최고 도달 단계는 줄어들지 않게 GREATEST로만 올린다 */
     public void raiseMaxStage(Connection c, long id, int level) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("UPDATE posts SET max_stage = GREATEST(max_stage, ?) WHERE id = ?")) {
@@ -193,6 +204,94 @@ public class PostDAO {
         return s;
     }
 
+    /**
+     * 기간 안에 쓰인 글 (삭제·숨김 제외). 마음 지도·이달의 달·보관함 집계용.
+     * @param memberId 0보다 크면 그 회원의 글만
+     */
+    public List<Post> findCreatedBetween(java.time.LocalDateTime from, java.time.LocalDateTime to, long memberId) throws SQLException {
+        String sql = "SELECT p.*, CONCAT(r.sido, ' ', r.sigungu, ' ', r.dong) AS origin_name "
+                + "FROM posts p JOIN regions r ON r.region_code = p.origin_region_code "
+                + "WHERE p.deleted_at IS NULL AND p.created_at >= ? AND p.created_at < ? "
+                + (memberId > 0 ? "AND p.member_id = ? " : "AND p.hidden = FALSE ")
+                + "ORDER BY p.created_at DESC LIMIT 2000";   // 과제 규모 상한
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setTimestamp(1, Timestamp.valueOf(from));
+            ps.setTimestamp(2, Timestamp.valueOf(to));
+            if (memberId > 0) ps.setLong(3, memberId);
+            List<Post> list = new java.util.ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(map(rs));
+            }
+            return list;
+        }
+    }
+
+    /** 한 글이 보이는 동과 그 동이 처음 보이는 단계 (동네 지도에서 내 글 퍼짐 표시용) */
+    public java.util.Map<String, Integer> reachMap(long postId) throws SQLException {
+        java.util.Map<String, Integer> m = new java.util.HashMap<>();
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT region_code, reach_stage FROM post_reach WHERE post_id = ?")) {
+            ps.setLong(1, postId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) m.put(rs.getString(1), rs.getInt(2));
+            }
+        }
+        return m;
+    }
+
+    /** 여러 글 중에서 regionCode 동이 범위에 든 글과 그 동이 처음 보이는 단계 */
+    public java.util.Map<Long, Integer> reachOfRegion(List<Long> postIds, String regionCode) throws SQLException {
+        java.util.Map<Long, Integer> m = new java.util.HashMap<>();
+        if (postIds.isEmpty()) return m;
+        String marks = String.join(",", java.util.Collections.nCopies(postIds.size(), "?"));
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "SELECT post_id, reach_stage FROM post_reach WHERE region_code = ? AND post_id IN (" + marks + ")")) {
+            ps.setString(1, regionCode);
+            for (int i = 0; i < postIds.size(); i++) ps.setLong(i + 2, postIds.get(i));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) m.put(rs.getLong(1), rs.getInt(2));
+            }
+        }
+        return m;
+    }
+
+    /** 보관함 알림: 내가 마지막으로 보관함을 본 뒤 더 높이 차오른 내 글 수 */
+    public int countRisenUnseen(long memberId) throws SQLException {
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "SELECT COUNT(*) FROM posts WHERE member_id = ? AND deleted_at IS NULL AND max_stage > owner_seen_stage")) {
+            ps.setLong(1, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    /** 보관함을 봤으니 지금까지 차오른 단계는 확인한 것으로 */
+    public void markOwnerSeen(long memberId) throws SQLException {
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "UPDATE posts SET owner_seen_stage = max_stage WHERE member_id = ? AND max_stage > owner_seen_stage")) {
+            ps.setLong(1, memberId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** 내가 응원한 글 (보관함) */
+    public List<Post> findCheeredBy(long memberId, int limit) throws SQLException {
+        String sql = "SELECT p.*, CONCAT(r.sido, ' ', r.sigungu, ' ', r.dong) AS origin_name "
+                + "FROM cheers ch JOIN posts p ON p.id = ch.post_id JOIN regions r ON r.region_code = p.origin_region_code "
+                + "WHERE ch.member_id = ? AND p.deleted_at IS NULL AND p.hidden = FALSE ORDER BY ch.created_at DESC LIMIT ?";
+        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, memberId);
+            ps.setInt(2, limit);
+            List<Post> list = new java.util.ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(map(rs));
+            }
+            return list;
+        }
+    }
+
     private static Post map(ResultSet rs) throws SQLException {
         Post p = new Post();
         p.setId(rs.getLong("id"));
@@ -212,6 +311,7 @@ public class PostDAO {
         p.setCreatedAt(toLdt(rs.getTimestamp("created_at")));
         p.setUpdatedAt(toLdt(rs.getTimestamp("updated_at")));
         p.setDeletedAt(toLdt(rs.getTimestamp("deleted_at")));
+        p.setOwnerSeenStage(rs.getInt("owner_seen_stage"));
         return p;
     }
 
