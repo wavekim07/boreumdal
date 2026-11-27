@@ -15,3 +15,7 @@ ALTER TABLE posts
   ADD COLUMN entry_half    DOUBLE NOT NULL AFTER audience_3,
   ADD COLUMN entry_gibbous DOUBLE NOT NULL AFTER entry_half,
   ADD COLUMN entry_full    DOUBLE NOT NULL AFTER entry_gibbous;
+
+-- 이 변경 전에 쓴 글이 있다면: 잠재 응원자 0명으로 보고 최소 기준(3 / 6 / 9점)을 넣는다.
+-- (칼럼 추가 때 0으로 채워지는데, 진입 점수 0은 계산에서 허용하지 않는다)
+UPDATE posts SET entry_half = 3, entry_gibbous = 6, entry_full = 9 WHERE entry_half = 0;
