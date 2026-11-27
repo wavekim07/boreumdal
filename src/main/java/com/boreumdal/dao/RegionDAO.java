@@ -98,6 +98,17 @@ public class RegionDAO {
         }
     }
 
+    /** 퍼짐 계산용: 인구 자료가 있는 전국 읍면동 전체 (약 3,550곳) */
+    public List<Region> findAllWithPopulation() throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement(SELECT_WITH_POP + "ORDER BY r.region_code");
+             ResultSet rs = ps.executeQuery()) {
+            List<Region> list = new ArrayList<>();
+            while (rs.next()) list.add(map(rs));
+            return list;
+        }
+    }
+
     /** 코드로 한 곳 찾기 (인구 자료가 있는 곳만). 없으면 null */
     public Region findWithPopulation(String regionCode) throws SQLException {
         try (Connection c = DBUtil.getConnection();

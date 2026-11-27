@@ -26,6 +26,7 @@
                 <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/status">상태 확인</a></li>
                 <c:choose>
                     <c:when test="${not empty sessionScope.loginUser}">
+                        <li class="nav-item"><a class="nav-link fw-semibold" href="${pageContext.request.contextPath}/post/write">🌒 달 띄우기</a></li>
                         <li class="nav-item">
                             <a class="nav-link" href="${pageContext.request.contextPath}/me/region">
                                 <i class="bi bi-geo-alt"></i>

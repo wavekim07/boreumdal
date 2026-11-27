@@ -11,8 +11,8 @@ package com.boreumdal.service;
 public record Thresholds(double half, double gibbous, double full) {
 
     public Thresholds {
-        if (!(half > 0 && gibbous > 0 && full > 0)) {
-            throw new IllegalArgumentException("진입 점수는 0보다 커야 합니다");
+        if (!(half > 0 && half < gibbous && gibbous < full)) {
+            throw new IllegalArgumentException("진입 점수는 0보다 크고 단계가 오를수록 커야 합니다");
         }
     }
 
@@ -23,7 +23,12 @@ public record Thresholds(double half, double gibbous, double full) {
      * @param gibbousMoon 차오르는 달 범위 회원 수
      */
     public static Thresholds fromAudience(int crescent, int halfMoon, int gibbousMoon) {
-        return new Thresholds(entryFor(crescent), entryFor(halfMoon), entryFor(gibbousMoon));
+        int half = entryFor(crescent);
+        // 단계가 오를 때마다 최소 인원만큼은 더 공감해야 한다. 이 규칙이 없으면 회원이 적은 곳에서
+        // 세 단계 기준이 모두 3점이 되어 응원 3개로 한 번에 보름달(전국)이 된다 (2026-11-27 시험에서 발견).
+        int gibbous = Math.max(half + MoonRules.MIN_CHEERERS, entryFor(halfMoon));
+        int full = Math.max(gibbous + MoonRules.MIN_CHEERERS, entryFor(gibbousMoon));
+        return new Thresholds(half, gibbous, full);
     }
 
     /** max(최소 인원, ⌈잠재 응원자 × 비율⌉) */

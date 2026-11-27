@@ -42,9 +42,24 @@ class ThresholdsTest {
     }
 
     @Test
+    void 회원이_적어도_단계마다_최소인원만큼_더_필요() {
+        // 시험에서 발견: 잠재 응원자 3/4/4명이면 기준이 모두 3점 → 응원 3개로 보름달이 되던 문제
+        Thresholds t = Thresholds.fromAudience(3, 4, 4);
+        assertEquals(3.0, t.half());
+        assertEquals(6.0, t.gibbous());
+        assertEquals(9.0, t.full());
+        // 회원이 많으면 비율이 더 크므로 그대로
+        Thresholds big = Thresholds.fromAudience(338, 2113, 20133);
+        assertEquals(17.0, big.half());
+        assertEquals(106.0, big.gibbous());
+        assertEquals(1007.0, big.full());
+    }
+
+    @Test
     void 잘못된_값_거부() {
         assertThrows(IllegalArgumentException.class, () -> Thresholds.entryFor(-1));
         assertThrows(IllegalArgumentException.class, () -> new Thresholds(0, 10, 100));
+        assertThrows(IllegalArgumentException.class, () -> new Thresholds(3, 3, 3));
         assertThrows(IllegalArgumentException.class, () -> Thresholds.fromAudience(1, 1, 1).entry(5));
     }
 }

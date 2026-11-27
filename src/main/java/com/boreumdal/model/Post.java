@@ -10,6 +10,7 @@ public class Post {
     private long memberId;
     private String originRegionCode;
     private String content;
+    private String originRegionName;  // 조회용: 작성 동 이름
     private int maxStage;             // 최고 도달 단계 (통계용 저장값)
     private boolean spreadBlocked;
     private boolean hidden;
@@ -27,6 +28,7 @@ public class Post {
     private double score;
     private Stage currentStage;
     private boolean expired;
+    private int cheerCount;
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
@@ -34,6 +36,8 @@ public class Post {
     public void setMemberId(long memberId) { this.memberId = memberId; }
     public String getOriginRegionCode() { return originRegionCode; }
     public void setOriginRegionCode(String originRegionCode) { this.originRegionCode = originRegionCode; }
+    public String getOriginRegionName() { return originRegionName; }
+    public void setOriginRegionName(String originRegionName) { this.originRegionName = originRegionName; }
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
     public int getMaxStage() { return maxStage; }
@@ -66,6 +70,8 @@ public class Post {
     public void setScore(double score) { this.score = score; }
     public Stage getCurrentStage() { return currentStage; }
     public void setCurrentStage(Stage currentStage) { this.currentStage = currentStage; }
+    public int getCheerCount() { return cheerCount; }
+    public void setCheerCount(int cheerCount) { this.cheerCount = cheerCount; }
     public boolean isExpired() { return expired; }
     public void setExpired(boolean expired) { this.expired = expired; }
 }

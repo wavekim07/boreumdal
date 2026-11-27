@@ -20,6 +20,15 @@ public enum Stage {
     public int getLevel() { return level; }
     public String getEmoji() { return emoji; }
     public String getLabel() { return label; }
+    /** 화면의 달 모양 CSS 클래스 (style.css의 .moon-*) */
+    public String getCssClass() {
+        return switch (this) {
+            case CRESCENT -> "moon-crescent";
+            case HALF -> "moon-half";
+            case GIBBOUS -> "moon-gibbous";
+            case FULL -> "moon-full";
+        };
+    }
 
     public static Stage ofLevel(int level) {
         for (Stage s : values()) {
