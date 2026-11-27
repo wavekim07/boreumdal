@@ -14,7 +14,8 @@ import com.boreumdal.model.Stage;
  * - 오르기: 응원을 받은 순간 점수가 다음 단계 진입 점수 이상이면 한 단계씩 오른다.
  * - 내리기: 응원 사이에는 점수가 줄기만 하므로, 다음 응원 직전(또는 지금) 점수가
  *           현재 단계 진입 점수 × FALL_RATIO 미만이면 한 단계씩 내린다.
- * 같은 응원 기록과 같은 시각이면 언제 계산해도 같은 결과가 나온다.
+ * 진입 점수는 글마다 다르며(Thresholds, 글 작성 시점 스냅샷) 호출하는 쪽이 넘겨준다.
+ * 같은 응원 기록·같은 진입 점수·같은 시각이면 언제 계산해도 같은 결과가 나온다.
  */
 public class MoonCalculator {
 
@@ -31,7 +32,7 @@ public class MoonCalculator {
         return sum;
     }
 
-    public Result evaluate(List<LocalDateTime> cheerTimes, LocalDateTime now) {
+    public Result evaluate(List<LocalDateTime> cheerTimes, LocalDateTime now, Thresholds th) {
         List<LocalDateTime> times = new ArrayList<>();
         for (LocalDateTime t : cheerTimes) {
             if (!t.isAfter(now)) times.add(t);
@@ -46,35 +47,35 @@ public class MoonCalculator {
         for (LocalDateTime t : times) {
             if (last != null) {
                 s *= decay(hours(last, t));       // 이번 응원 직전까지 줄어든 점수
-                level = fall(level, s);
+                level = fall(level, s, th);
             }
             s += 1;                                // 이번 응원
             last = t;
-            while (level < 4 && s >= MoonRules.entryScore(level + 1)) {
+            while (level < 4 && s >= th.entry(level + 1)) {
                 level++;
             }
             max = Math.max(max, level);
         }
         if (last != null) {
             s *= decay(hours(last, now));
-            level = fall(level, s);
+            level = fall(level, s, th);
         }
         return new Result(s, Stage.ofLevel(level), Stage.ofLevel(max));
     }
 
-    public Stage currentStage(List<LocalDateTime> cheerTimes, LocalDateTime now) {
-        return evaluate(cheerTimes, now).stage();
+    public Stage currentStage(List<LocalDateTime> cheerTimes, LocalDateTime now, Thresholds th) {
+        return evaluate(cheerTimes, now, th).stage();
     }
 
     /** 만료 = 최소 보장 시간 경과 AND 초승달 AND 점수 < 만료 점수 */
-    public boolean isExpired(LocalDateTime createdAt, List<LocalDateTime> cheerTimes, LocalDateTime now) {
+    public boolean isExpired(LocalDateTime createdAt, List<LocalDateTime> cheerTimes, LocalDateTime now, Thresholds th) {
         if (hours(createdAt, now) < MoonRules.MIN_LIFETIME_HOURS) return false;
-        Result r = evaluate(cheerTimes, now);
+        Result r = evaluate(cheerTimes, now, th);
         return r.stage() == Stage.CRESCENT && r.score() < MoonRules.EXPIRE_SCORE;
     }
 
-    private static int fall(int level, double score) {
-        while (level > 1 && score < MoonRules.entryScore(level) * MoonRules.FALL_RATIO) {
+    private static int fall(int level, double score, Thresholds th) {
+        while (level > 1 && score < th.entry(level) * MoonRules.FALL_RATIO) {
             level--;
         }
         return level;

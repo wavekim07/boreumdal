@@ -39,6 +39,7 @@ CREATE TABLE members (
   password_hash CHAR(60)     NOT NULL,             -- jBCrypt 해시 길이 60
   nickname      VARCHAR(30)  NOT NULL,
   region_code   CHAR(8)      NULL,                 -- 내 동네 (가입 후 설정)
+  region_updated_at DATETIME NULL,                 -- 동네를 정하거나 바꾼 시각. 이 시각 이전에 쓰인 글에만 응원 가능
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_members_user_id (user_id),
@@ -53,6 +54,14 @@ CREATE TABLE posts (
   max_stage          TINYINT   NOT NULL DEFAULT 1,  -- 최고 도달 단계 (1 초승달 ~ 4 보름달)
   spread_blocked     BOOLEAN   NOT NULL DEFAULT FALSE,
   hidden             BOOLEAN   NOT NULL DEFAULT FALSE,
+  -- 글 작성 시점 스냅샷: 단계별 범위의 잠재 응원자 수(작성자 제외, 작성 시각 전에 동네를 정한 회원)
+  audience_1         INT       NOT NULL DEFAULT 0, -- 초승달 범위
+  audience_2         INT       NOT NULL DEFAULT 0, -- 반달 범위 (누적)
+  audience_3         INT       NOT NULL DEFAULT 0, -- 차오르는 달 범위 (누적)
+  -- 다음 단계 진입 점수 = max(3, ⌈잠재 응원자 × 5%⌉). 규칙 숫자가 바뀌어도 이미 쓴 글은 이 값으로 계산
+  entry_half         DOUBLE    NOT NULL,           -- 초승달 → 반달
+  entry_gibbous      DOUBLE    NOT NULL,           -- 반달 → 차오르는 달
+  entry_full         DOUBLE    NOT NULL,           -- 차오르는 달 → 보름달
   created_at         DATETIME  NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at         DATETIME  NULL,
   deleted_at         DATETIME  NULL,               -- [결정 대기] 논리 삭제

@@ -53,7 +53,7 @@ public class MemberDAO {
 
     public void updateRegion(long memberId, String regionCode) throws SQLException {
         try (Connection c = DBUtil.getConnection();
-             PreparedStatement ps = c.prepareStatement("UPDATE members SET region_code = ? WHERE id = ?")) {
+             PreparedStatement ps = c.prepareStatement("UPDATE members SET region_code = ?, region_updated_at = NOW() WHERE id = ?")) {
             ps.setString(1, regionCode);
             ps.setLong(2, memberId);
             ps.executeUpdate();

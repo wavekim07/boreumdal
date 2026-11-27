@@ -9,17 +9,6 @@ public final class MoonRules {
     private MoonRules() {
     }
 
-    /** 단계에 들어가는 데 필요한 점수. 초승달은 0. */
-    public static double entryScore(int level) {
-        return switch (level) {
-            case 1 -> 0.0;
-            case 2 -> HALF_ENTRY_SCORE;
-            case 3 -> GIBBOUS_ENTRY_SCORE;
-            case 4 -> FULL_ENTRY_SCORE;
-            default -> throw new IllegalArgumentException("단계: " + level);
-        };
-    }
-
     /** 반달 범위 누적 인구 (시뮬레이션 확인값) */
     public static final int HALF_POPULATION = 200_000;
     /** 차오르는 달 범위 누적 인구 (시뮬레이션 확인값) */
@@ -28,10 +17,20 @@ public final class MoonRules {
     /** 응원 점수 반감기(시간) (제안값으로 진행, 2026-11-26) */
     public static final double HALF_LIFE_HOURS = 12.0;
 
-    /** [미정·임시값] 단계 진입 점수: 반달, 차오르는 달, 보름달 (응원 수 기준 테스트 후 확정) */
-    public static final double HALF_ENTRY_SCORE = 5.0;
-    public static final double GIBBOUS_ENTRY_SCORE = 15.0;
-    public static final double FULL_ENTRY_SCORE = 40.0;
+    /**
+     * 응원 비율. 다음 단계 진입 점수 = max(MIN_CHEERERS, ⌈잠재 응원자 수 × CHEER_PERCENT ÷ 100⌉).
+     * 뜻: "지금 이 글을 볼 수 있는 이웃 중 이 비율만큼 공감해야 다음 범위로 퍼진다".
+     * 모든 단계에 같은 비율을 써서, 단계가 동네 크기가 아니라 공감한 비율로만 정해지게 한다.
+     * 정수(%)로 두는 이유: 실수 곱셈은 비율에 따라 오차가 생긴다. 예: 7%면 100×0.07=7.000000000000001 → 올림하면 8.
+     * 5%는 실제 활동률 데이터가 없어 판단으로 고른 값 (2026-11-27 파도김 결정, 시뮬레이션: 작업자료/1_기획).
+     */
+    public static final int CHEER_PERCENT = 5;
+
+    /**
+     * 최소 인원. 잠재 응원자가 적어 비율이 의미 없을 때의 하한.
+     * 1명이면 한 사람이, 2명이면 아는 사람 둘이 맞춰 20만 명 범위로 퍼뜨릴 수 있어 3명 (2026-11-27 결정).
+     */
+    public static final int MIN_CHEERERS = 3;
 
     /**
      * 단계 최소 유지 시간(시간). 새 단계에 오른 글은 응원이 더 없어도 이 시간 동안은 그 범위에 보인다.

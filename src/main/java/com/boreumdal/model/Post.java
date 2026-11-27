@@ -2,6 +2,8 @@ package com.boreumdal.model;
 
 import java.time.LocalDateTime;
 
+import com.boreumdal.service.Thresholds;
+
 public class Post {
 
     private long id;
@@ -11,6 +13,12 @@ public class Post {
     private int maxStage;             // 최고 도달 단계 (통계용 저장값)
     private boolean spreadBlocked;
     private boolean hidden;
+    private int audience1;            // 작성 시점 잠재 응원자 수 (초승달·반달·차오르는 달 범위)
+    private int audience2;
+    private int audience3;
+    private double entryHalf;         // 작성 시점에 정한 진입 점수
+    private double entryGibbous;
+    private double entryFull;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
@@ -34,6 +42,20 @@ public class Post {
     public void setSpreadBlocked(boolean spreadBlocked) { this.spreadBlocked = spreadBlocked; }
     public boolean isHidden() { return hidden; }
     public void setHidden(boolean hidden) { this.hidden = hidden; }
+    public int getAudience1() { return audience1; }
+    public void setAudience1(int audience1) { this.audience1 = audience1; }
+    public int getAudience2() { return audience2; }
+    public void setAudience2(int audience2) { this.audience2 = audience2; }
+    public int getAudience3() { return audience3; }
+    public void setAudience3(int audience3) { this.audience3 = audience3; }
+    public double getEntryHalf() { return entryHalf; }
+    public void setEntryHalf(double entryHalf) { this.entryHalf = entryHalf; }
+    public double getEntryGibbous() { return entryGibbous; }
+    public void setEntryGibbous(double entryGibbous) { this.entryGibbous = entryGibbous; }
+    public double getEntryFull() { return entryFull; }
+    public void setEntryFull(double entryFull) { this.entryFull = entryFull; }
+    /** 저장된 진입 점수로 계산용 묶음을 만든다 */
+    public Thresholds getThresholds() { return new Thresholds(entryHalf, entryGibbous, entryFull); }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
