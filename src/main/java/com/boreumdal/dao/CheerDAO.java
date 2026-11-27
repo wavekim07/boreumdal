@@ -14,8 +14,14 @@ public class CheerDAO {
 
     /** 글의 응원 시각 목록 (점수·단계 리플레이 계산용) */
     public List<LocalDateTime> findTimes(long postId) throws SQLException {
+        try (Connection c = DBUtil.getConnection()) {
+            return findTimes(c, postId);
+        }
+    }
+
+    public List<LocalDateTime> findTimes(Connection c, long postId) throws SQLException {
         String sql = "SELECT created_at FROM cheers WHERE post_id = ? ORDER BY created_at";
-        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, postId);
             List<LocalDateTime> list = new ArrayList<>();
             try (ResultSet rs = ps.executeQuery()) {
@@ -25,10 +31,36 @@ public class CheerDAO {
         }
     }
 
+    public boolean exists(long postId, long memberId) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT 1 FROM cheers WHERE post_id = ? AND member_id = ?")) {
+            ps.setLong(1, postId);
+            ps.setLong(2, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** 응원 저장. 같은 사람이 두 번 하면 UNIQUE(post_id, member_id) 위반 예외가 난다. */
+    public void insert(Connection c, long postId, long memberId, LocalDateTime at) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("INSERT INTO cheers (post_id, member_id, created_at) VALUES (?, ?, ?)")) {
+            ps.setLong(1, postId);
+            ps.setLong(2, memberId);
+            ps.setTimestamp(3, java.sql.Timestamp.valueOf(at));
+            ps.executeUpdate();
+        }
+    }
+
     /** DB 시각 (시간 기준을 DB 하나로 통일) */
     public LocalDateTime now() throws SQLException {
-        try (Connection c = DBUtil.getConnection();
-             PreparedStatement ps = c.prepareStatement("SELECT NOW()");
+        try (Connection c = DBUtil.getConnection()) {
+            return now(c);
+        }
+    }
+
+    public LocalDateTime now(Connection c) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT NOW()");
              ResultSet rs = ps.executeQuery()) {
             rs.next();
             return rs.getTimestamp(1).toLocalDateTime();

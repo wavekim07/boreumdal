@@ -6,19 +6,35 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
         <div class="d-flex align-items-center gap-3 mb-3">
-            <div class="moon ${post.currentStage.cssClass}" aria-hidden="true"></div>
+            <div id="moon" class="moon ${post.currentStage.cssClass}" aria-hidden="true"></div>
             <div>
-                <div class="fs-5 fw-bold">${post.currentStage.emoji} ${post.currentStage.label}</div>
+                <div id="stageLabel" class="fs-5 fw-bold">${post.currentStage.emoji} ${post.currentStage.label}</div>
                 <small class="text-secondary">
                     <c:out value="${post.originRegionName}"/>에서 떠오름 ·
                     ${post.createdAt.toString().replace('T', ' ')} ·
-                    응원 ${post.cheerCount} · 점수 <fmt:formatNumber value="${post.score}" maxFractionDigits="2"/>
+                    응원 <span id="cheerCount">${post.cheerCount}</span> · 점수 <span id="score"><fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></span>
                 </small>
                 <c:if test="${view.author()}"><span class="badge text-bg-light ms-1">내 글</span></c:if>
                 <c:if test="${post.expired}"><span class="badge text-bg-secondary ms-1">사라진 달</span></c:if>
             </div>
         </div>
-        <p class="mb-0" style="white-space: pre-wrap;"><c:out value="${post.content}"/></p>
+        <p class="mb-3" style="white-space: pre-wrap;"><c:out value="${post.content}"/></p>
+        <div class="d-flex align-items-center gap-3">
+            <c:choose>
+                <c:when test="${view.cheered()}">
+                    <button class="btn btn-warning" disabled>🌙 응원했어요</button>
+                </c:when>
+                <c:when test="${empty view.cheerBlockedReason()}">
+                    <button id="cheerBtn" class="btn btn-warning fw-semibold"
+                            data-url="${pageContext.request.contextPath}/post/cheer" data-post-id="${post.id}">🌙 응원하기</button>
+                </c:when>
+                <c:otherwise>
+                    <button class="btn btn-outline-secondary" disabled>🌙 응원하기</button>
+                    <small class="text-secondary"><c:out value="${view.cheerBlockedReason()}"/></small>
+                </c:otherwise>
+            </c:choose>
+            <small id="cheerMsg" class="text-secondary" role="status"></small>
+        </div>
     </div>
 </div>
 

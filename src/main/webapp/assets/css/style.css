@@ -14,3 +14,11 @@ body { background: #f7f7fb; }
 .moon-half     { box-shadow: inset -36px 0 0 0 #ffe08a; }
 .moon-gibbous  { box-shadow: inset -56px 0 0 0 #ffe08a; }
 .moon-full     { box-shadow: inset -72px 0 0 0 #ffe08a; }
+
+/* 단계가 오를 때 한 번 반짝임 */
+@keyframes moon-glow {
+    0%   { filter: drop-shadow(0 0 0 #ffe08a); }
+    50%  { filter: drop-shadow(0 0 18px #ffe08a); }
+    100% { filter: drop-shadow(0 0 0 #ffe08a); }
+}
+.moon-rise { animation: moon-glow 1.2s ease-out; }

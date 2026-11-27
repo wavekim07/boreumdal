@@ -101,11 +101,37 @@ public class PostDAO {
         }
     }
 
+    /** 응원 트랜잭션의 첫 조회: 글 행을 잠근다 (동시 응원 순서 보장). 없거나 삭제된 글이면 null */
+    public Post lockForCheer(Connection c, long id) throws SQLException {
+        String sql = "SELECT p.*, NULL AS origin_name FROM posts p WHERE p.id = ? AND p.deleted_at IS NULL FOR UPDATE";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    /** 최고 도달 단계는 줄어들지 않게 GREATEST로만 올린다 */
+    public void raiseMaxStage(Connection c, long id, int level) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE posts SET max_stage = GREATEST(max_stage, ?) WHERE id = ?")) {
+            ps.setInt(1, level);
+            ps.setLong(2, id);
+            ps.executeUpdate();
+        }
+    }
+
     /** 내 동이 이 글의 범위에서 처음 보이는 단계. 범위 밖이면 0 (보름달이면 전국이라 따로 판단) */
     public int reachStageOf(long postId, String regionCode) throws SQLException {
+        try (Connection c = DBUtil.getConnection()) {
+            return reachStageOf(c, postId, regionCode);
+        }
+    }
+
+    public int reachStageOf(Connection c, long postId, String regionCode) throws SQLException {
         if (regionCode == null) return 0;
         String sql = "SELECT reach_stage FROM post_reach WHERE post_id = ? AND region_code = ?";
-        try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, postId);
             ps.setString(2, regionCode);
             try (ResultSet rs = ps.executeQuery()) {

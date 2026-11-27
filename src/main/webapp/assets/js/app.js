@@ -1,1 +1,34 @@
-// 보름달 공통 스크립트. 응원 버튼(Fetch) 처리는 응원 기능 단계에서 추가한다.
+// 보름달 공통 스크립트
+
+// 응원 버튼: Fetch로 POST → 서버가 계산한 단계·점수(JSON)를 받아 달 모양만 바꾼다.
+// 최종 값은 서버가 정하고, 브라우저는 표시만 한다.
+(function () {
+    const btn = document.getElementById('cheerBtn');
+    if (!btn) return;
+    const msg = document.getElementById('cheerMsg');
+
+    btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+            const res = await fetch(btn.dataset.url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ postId: btn.dataset.postId })
+            });
+            const data = await res.json();
+            msg.textContent = data.message;
+            if (!data.ok) return;
+
+            const moon = document.getElementById('moon');
+            moon.className = 'moon ' + data.stageCss;            // CSS transition으로 달이 차오름
+            if (data.rose) moon.classList.add('moon-rise');
+            document.getElementById('stageLabel').textContent = data.stageLabel;
+            document.getElementById('cheerCount').textContent = data.cheerCount;
+            document.getElementById('score').textContent = data.score;
+            btn.textContent = '🌙 응원했어요';
+        } catch (e) {
+            msg.textContent = '응원을 보내지 못했어요. 잠시 후 다시 시도해 주세요.';
+            btn.disabled = false;
+        }
+    });
+})();

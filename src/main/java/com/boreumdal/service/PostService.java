@@ -79,7 +79,8 @@ public class PostService {
     }
 
     /** 글 보기 결과. canView가 false면 화면에 내용을 보여 주지 않는다. */
-    public record View(Post post, boolean canView, boolean author, long[][] reach) {
+    public record View(Post post, boolean canView, boolean author, long[][] reach,
+                       String cheerBlockedReason, boolean cheered) {
     }
 
     /** 글 한 개를 지금 시각 기준으로 계산해서 돌려준다. 글이 없으면 null */
@@ -99,7 +100,14 @@ public class PostService {
         p.setCheerCount(cheers.size());
 
         boolean canView = isAuthor || (!p.isHidden() && !p.isExpired() && visibleTo(p, stage, viewer));
-        return new View(p, canView, isAuthor, postDAO.reachSummary(postId));
+        if (!canView) return new View(p, false, isAuthor, null, null, false);
+
+        // 응원 버튼 표시용 (실제 저장 때 CheerService가 DB 값으로 다시 확인한다)
+        boolean cheered = viewer != null && cheerDAO.exists(postId, viewer.getId());
+        String blocked = viewer == null ? "로그인해 주세요."
+                : CheerRules.reason(p, stage, p.isExpired(), viewer.getId(), viewer.getRegionCode(),
+                        viewer.getRegionUpdatedAt(), postDAO.reachStageOf(postId, viewer.getRegionCode()));
+        return new View(p, true, isAuthor, postDAO.reachSummary(postId), blocked, cheered);
     }
 
     /** 지금 단계에서 viewer의 동네에 보이는가: 보름달이면 전국, 아니면 내 동이 처음 보이는 단계 <= 현재 단계 */

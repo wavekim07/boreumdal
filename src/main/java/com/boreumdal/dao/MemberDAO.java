@@ -60,6 +60,22 @@ public class MemberDAO {
         }
     }
 
+    /** 응원 자격 확인용: 세션 값이 아니라 DB의 현재 동네·동네 정한 시각을 읽는다 */
+    public Member findRegionInfo(Connection c, long id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT region_code, region_updated_at FROM members WHERE id = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Member m = new Member();
+                m.setId(id);
+                m.setRegionCode(rs.getString(1));
+                java.sql.Timestamp t = rs.getTimestamp(2);
+                m.setRegionUpdatedAt(t == null ? null : t.toLocalDateTime());
+                return m;
+            }
+        }
+    }
+
     private Member findOne(String sql, Object param) throws SQLException {
         try (Connection c = DBUtil.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
