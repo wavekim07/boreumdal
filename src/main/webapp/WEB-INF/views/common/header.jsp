@@ -72,6 +72,7 @@
                     <a class="nav-link ${curPath == '/me/posts' ? 'active' : ''}" href="${ctx}/me/posts"><i class="bi bi-archive"></i>내 달 보관함
                         <c:if test="${requestScope.risenCount > 0}"><span class="badge rounded-pill text-bg-warning ms-auto" title="새로 차오른 내 달">🌙 ${requestScope.risenCount}</span></c:if>
                     </a>
+                    <a class="nav-link ${curPath == '/me/criteria' ? 'active' : ''}" href="${ctx}/me/criteria"><i class="bi bi-stars"></i>달빛이 닿는 곳</a>
                     <a class="nav-link ${curPath == '/me/region' ? 'active' : ''}" href="${ctx}/me/region"><i class="bi bi-geo-alt"></i>내 동네 설정</a>
                 </c:if>
                 <%-- "상태 확인"(/status)은 개발·시연용이라 메뉴에서는 뺐다. 주소로 직접 들어가면 그대로 쓸 수 있다 --%>

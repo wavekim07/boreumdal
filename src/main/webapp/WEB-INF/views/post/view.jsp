@@ -102,6 +102,20 @@
     </div>
 </div>
 
+<%-- 단계별로 어디까지 보이는지 간단히 (자세한 숫자는 글쓴이만 "달빛이 닿는 곳"에서) --%>
+<c:set var="lv" value="${post.currentStage.level}"/>
+<h5 class="fw-bold">이 달이 보이는 곳</h5>
+<ol class="stage-ladder list-unstyled mb-2">
+    <li class="${lv == 1 ? 'now' : (lv > 1 ? 'past' : '')}"><div class="moon moon-sm moon-crescent"></div><div><strong>초승달</strong><span><c:out value="${post.originRegionName}"/></span></div></li>
+    <li class="${lv == 2 ? 'now' : (lv > 2 ? 'past' : '')}"><div class="moon moon-sm moon-half"></div><div><strong>반달</strong><span>주변 동네 <fmt:formatNumber value="${view.reach()[2][0]}"/>곳</span></div></li>
+    <li class="${lv == 3 ? 'now' : (lv > 3 ? 'past' : '')}"><div class="moon moon-sm moon-gibbous"></div><div><strong>차오르는 달</strong><span>동네 <fmt:formatNumber value="${view.reach()[3][0]}"/>곳</span></div></li>
+    <li class="${lv == 4 ? 'now' : ''}"><div class="moon moon-sm moon-full"></div><div><strong>보름달</strong><span>전국</span></div></li>
+</ol>
+<p class="small text-secondary mb-4">
+    응원이 모이면 오른쪽으로 차올라 더 넓게 보여요.
+    <c:if test="${view.author()}"><a href="${pageContext.request.contextPath}/me/criteria?id=${post.id}">내 달빛이 닿는 곳 자세히 보기 →</a></c:if>
+</p>
+
 <%-- 댓글: 이름 대신 "글쓴이"·"이웃 N" (CommentService). 응원 점수에는 들어가지 않는다 --%>
 <section id="comments" class="card border-0 shadow-sm mb-4">
     <div class="card-body">
@@ -148,44 +162,6 @@
         </c:choose>
     </div>
 </section>
-
-<%-- 퍼지는 범위와 단계 기준: 글 작성 시점에 계산해 저장한 값 --%>
-<h5 class="fw-bold">퍼지는 범위</h5>
-<div class="table-responsive">
-<table class="table table-sm bg-white shadow-sm align-middle">
-    <thead class="table-light">
-        <tr><th>단계</th><th class="text-end">보이는 동</th><th class="text-end">보이는 인구</th><th class="text-end">응원할 수 있는 이웃</th><th class="text-end">다음 단계까지 필요한 점수</th></tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>🌒 초승달</td>
-            <td class="text-end"><fmt:formatNumber value="${view.reach()[1][0]}"/>곳</td>
-            <td class="text-end"><fmt:formatNumber value="${view.reach()[1][1]}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.audience1}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.entryHalf}"/>점</td>
-        </tr>
-        <tr>
-            <td>🌓 반달</td>
-            <td class="text-end"><fmt:formatNumber value="${view.reach()[2][0]}"/>곳</td>
-            <td class="text-end"><fmt:formatNumber value="${view.reach()[2][1]}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.audience2}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.entryGibbous}"/>점</td>
-        </tr>
-        <tr>
-            <td>🌔 차오르는 달</td>
-            <td class="text-end"><fmt:formatNumber value="${view.reach()[3][0]}"/>곳</td>
-            <td class="text-end"><fmt:formatNumber value="${view.reach()[3][1]}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.audience3}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.entryFull}"/>점</td>
-        </tr>
-        <tr><td>🌕 보름달</td><td class="text-end">전국</td><td class="text-end">-</td><td class="text-end">-</td><td class="text-end">-</td></tr>
-    </tbody>
-</table>
-</div>
-<p class="small text-secondary">
-    다음 단계 점수 = 지금 범위에서 응원할 수 있는 이웃 × 5% (최소 3점, 단계가 오를 때마다 최소 3점 더). 응원할 수 있는 이웃은 이 글이 쓰이기 전에 그 범위에 동네를 정해 둔 회원이에요(작성자 제외).
-    응원 점수는 12시간마다 절반으로 줄어요.
-</p>
 
 <a class="btn btn-outline-secondary" href="${pageContext.request.contextPath}/feed">피드로</a>
 

@@ -220,3 +220,13 @@ tr.text-body-tertiary > td { opacity: .5; }
 .home-tile:hover { transform: translateY(-2px); }
 .home-tile i { color: #6c63c9; }
 @media (max-width: 575.98px) { .home-hero { padding: 1.5rem 1.25rem; } .home-hero-moon { width: 56px; height: 56px; right: 1rem; top: 1rem; } .home-hero h1 { max-width: 80%; } }
+
+/* 글 보기: 단계별로 보이는 곳 */
+.stage-ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.stage-ladder li { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; border-radius: .9rem; background: #fff; box-shadow: 0 1px 3px #0000000d; opacity: .55; }
+.stage-ladder li.past { opacity: .8; }
+.stage-ladder li.now { opacity: 1; background: #fff6dc; box-shadow: 0 0 0 2px #f5c96a; }
+.stage-ladder strong { display: block; font-size: .9rem; }
+.stage-ladder span { display: block; font-size: .78rem; color: #6c757d; }
+.stage-ladder .moon.moon-sm { width: 32px; height: 32px; }
+@media (max-width: 767.98px) { .stage-ladder { grid-template-columns: repeat(2, 1fr); } }

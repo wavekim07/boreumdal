@@ -1,0 +1,81 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<jsp:include page="/WEB-INF/views/common/header.jsp"/>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+
+<h2 class="fw-bold mb-1">달빛이 닿는 곳</h2>
+<p class="text-secondary">내 달이 차오를 때마다 어디까지 보이고, 다음 단계까지 응원이 얼마나 필요한지 보여 줘요. 숫자는 글을 쓴 순간에 정해져요.</p>
+
+<c:choose>
+    <c:when test="${empty posts}">
+        <div class="card border-0 shadow-sm"><div class="card-body text-center py-5">
+            <p class="mb-3">최근 90일 동안 띄운 달이 없어요.</p>
+            <a class="btn btn-warning" href="${ctx}/post/write">🌒 달 띄우기</a>
+        </div></div>
+    </c:when>
+    <c:otherwise>
+        <form method="get" action="${ctx}/me/criteria" class="mb-3" style="max-width: 640px;">
+            <label for="pick" class="form-label small text-secondary mb-1">어떤 달을 볼까요?</label>
+            <select id="pick" name="id" class="form-select" onchange="this.form.submit()">
+                <c:forEach var="p" items="${posts}">
+                    <option value="${p.id}" ${p.id == post.id ? 'selected' : ''}>
+                        ${p.expired ? '(저묾)' : p.currentStage.emoji} ${p.createdAt.toString().substring(5, 16).replace('T', ' ')} · <c:out value="${p.content.length() > 30 ? p.content.substring(0, 30).concat('…') : p.content}"/>
+                    </option>
+                </c:forEach>
+            </select>
+            <noscript><button class="btn btn-sm btn-dark mt-2">보기</button></noscript>
+        </form>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body d-flex gap-3 align-items-center">
+                <div class="moon moon-sm ${post.expired ? '' : post.currentStage.cssClass}" aria-hidden="true"></div>
+                <div class="overflow-hidden">
+                    <div class="fw-semibold">${post.expired ? '저문 달' : post.currentStage.emoji.concat(' ').concat(post.currentStage.label)} · 응원 ${post.cheerCount} · 점수 <fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></div>
+                    <div class="text-truncate small"><c:out value="${post.content}"/></div>
+                </div>
+                <a class="btn btn-sm btn-outline-dark ms-auto flex-shrink-0" href="${ctx}/post/view?id=${post.id}">글 보기</a>
+            </div>
+        </div>
+
+<%-- 퍼지는 범위와 단계 기준: 글 작성 시점에 계산해 저장한 값 --%>
+<div class="table-responsive">
+<table class="table table-sm bg-white shadow-sm align-middle">
+    <thead class="table-light">
+        <tr><th>단계</th><th class="text-end">보이는 동</th><th class="text-end">보이는 인구</th><th class="text-end">응원할 수 있는 이웃</th><th class="text-end">다음 단계까지 필요한 점수</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>🌒 초승달</td>
+            <td class="text-end"><fmt:formatNumber value="${view.reach()[1][0]}"/>곳</td>
+            <td class="text-end"><fmt:formatNumber value="${view.reach()[1][1]}"/>명</td>
+            <td class="text-end"><fmt:formatNumber value="${post.audience1}"/>명</td>
+            <td class="text-end"><fmt:formatNumber value="${post.entryHalf}"/>점</td>
+        </tr>
+        <tr>
+            <td>🌓 반달</td>
+            <td class="text-end"><fmt:formatNumber value="${view.reach()[2][0]}"/>곳</td>
+            <td class="text-end"><fmt:formatNumber value="${view.reach()[2][1]}"/>명</td>
+            <td class="text-end"><fmt:formatNumber value="${post.audience2}"/>명</td>
+            <td class="text-end"><fmt:formatNumber value="${post.entryGibbous}"/>점</td>
+        </tr>
+        <tr>
+            <td>🌔 차오르는 달</td>
+            <td class="text-end"><fmt:formatNumber value="${view.reach()[3][0]}"/>곳</td>
+            <td class="text-end"><fmt:formatNumber value="${view.reach()[3][1]}"/>명</td>
+            <td class="text-end"><fmt:formatNumber value="${post.audience3}"/>명</td>
+            <td class="text-end"><fmt:formatNumber value="${post.entryFull}"/>점</td>
+        </tr>
+        <tr><td>🌕 보름달</td><td class="text-end">전국</td><td class="text-end">-</td><td class="text-end">-</td><td class="text-end">-</td></tr>
+    </tbody>
+</table>
+</div>
+<p class="small text-secondary">
+    다음 단계 점수 = 지금 범위에서 응원할 수 있는 이웃 × 5% (최소 3점, 단계가 오를 때마다 최소 3점 더). 응원할 수 있는 이웃은 이 글이 쓰이기 전에 그 범위에 동네를 정해 둔 회원이에요(작성자 제외).
+    응원 점수는 12시간마다 절반으로 줄어요.
+</p>
+
+    </c:otherwise>
+</c:choose>
+
+<jsp:include page="/WEB-INF/views/common/footer.jsp"/>
