@@ -107,5 +107,5 @@
     </c:otherwise>
 </c:choose>
 
-<script src="${ctx}/assets/js/map.js"></script>
+<script src="${ctx}/assets/js/map.js?v=${applicationScope.assetVer}"></script>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

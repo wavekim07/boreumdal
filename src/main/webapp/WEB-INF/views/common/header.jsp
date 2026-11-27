@@ -11,7 +11,7 @@
     <title>보름달</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/style.css" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/style.css?v=${applicationScope.assetVer}" rel="stylesheet">
 </head>
 <body>
 <%-- 지금 보고 있는 주소 (forward 된 경우 원래 요청 주소) : 왼쪽 메뉴에서 현재 위치를 강조하는 데 씀 --%>

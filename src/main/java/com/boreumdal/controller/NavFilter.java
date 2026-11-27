@@ -22,6 +22,12 @@ public class NavFilter extends HttpFilter {
 
     private final PostDAO postDAO = new PostDAO();
 
+    /** CSS·JS 주소 뒤에 붙일 번호(서버 시작 시각). 고친 파일을 브라우저가 옛 저장본(캐시)으로 보여 주지 않게 한다. */
+    @Override
+    public void init() {
+        getServletContext().setAttribute("assetVer", Long.toString(System.currentTimeMillis(), 36));
+    }
+
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
             throws IOException, ServletException {
