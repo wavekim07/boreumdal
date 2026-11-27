@@ -35,7 +35,7 @@ public class MapService {
         public int myReach;          // 우리 동네 보기: 내 최근 글이 이 동에 처음 보이는 단계 (0 = 범위 밖)
         public boolean mine;         // 우리 동네 보기: 내 동
         public long population;      // 주민등록 인구 (SGIS, 최신 기준연도)
-        public double per10k;        // 주민 1만 명당 지금 떠 있는 달 (참여율이 아님: 회원·글 수가 인구에 비례하지 않음)
+        public double per100k;       // 주민 10만 명당 지금 떠 있는 달 (참여율이 아님: 회원·글 수가 인구에 비례하지 않음)
         public transient String path;   // transient: JSON(달 정보)에는 안 싣고 JSP가 SVG로 직접 그림
 
         // JSP(EL)는 필드가 아니라 getter로 읽는다
@@ -131,11 +131,12 @@ public class MapService {
                 if (r != null && (stage == Stage.FULL.getLevel() || r <= stage)) a.myReach = r;   // 지금 보이는 곳만
             }
         }
-        // API 인구와 서비스 데이터를 합친 지표: 주민 1만 명당 지금 떠 있는 달
+        // API 인구와 서비스 데이터를 합친 지표: 주민 10만 명당 지금 떠 있는 달
+        // (1만 명당으로 하면 시도 단위에서 0.0이 많아 구분이 안 됨 → 10만 명당, 소수 둘째 자리)
         Map<String, Long> pop = regionDAO.populationBy(codeLen, me == null ? null : me.getRegionCode().substring(0, 5));
         for (Area a : areas.values()) {
             a.population = pop.getOrDefault(a.code, 0L);
-            a.per10k = a.population > 0 ? Math.round(a.active * 100_000.0 / a.population) / 10.0 : 0;
+            a.per100k = a.population > 0 ? Math.round(a.active * 10_000_000.0 / a.population) / 100.0 : 0;
         }
         // 다른 동에서 떠올라 지금 내 동에 보이는 달
         if (me != null) {

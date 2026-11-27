@@ -66,78 +66,102 @@ body { background: #f7f7fb; }
 /* ── 마음 지도 (2.5D) ─────────────────────────────────── */
 .map-stage {
     --rx: 0deg; --rz: 0deg;
-    position: relative; border-radius: 1rem; overflow: hidden; padding: 2rem 1.5rem;
+    position: relative; border-radius: 1.25rem; overflow: hidden; padding: 2rem 1.5rem;
     background:
-        radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
-        radial-gradient(1px 1px at 72% 12%, #fff6 50%, transparent 51%),
-        radial-gradient(1.5px 1.5px at 88% 40%, #fff7 50%, transparent 51%),
-        radial-gradient(1px 1px at 30% 70%, #fff5 50%, transparent 51%),
-        radial-gradient(1px 1px at 55% 30%, #fff6 50%, transparent 51%),
-        radial-gradient(ellipse at 50% 0%, #2d3160 0%, #12142a 70%);
+        radial-gradient(1.2px 1.2px at 12% 18%, #fffc 50%, transparent 51%),
+        radial-gradient(1px 1px at 72% 12%, #fff9 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 88% 40%, #fffa 50%, transparent 51%),
+        radial-gradient(1px 1px at 30% 70%, #fff8 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 55% 22%, #fff9 50%, transparent 51%),
+        radial-gradient(1px 1px at 8% 82%, #fff7 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 93% 88%, #fff8 50%, transparent 51%),
+        radial-gradient(ellipse 70% 50% at 50% 60%, #3b3f7a66 0%, transparent 70%),
+        linear-gradient(180deg, #23264d 0%, #16183a 55%, #0f1129 100%);
+    box-shadow: inset 0 0 60px #0006;
     perspective: 1600px; user-select: none; touch-action: pan-y;
 }
-.map-stage.tilted { --rx: 56deg; --rz: -10deg; padding: 0 1.5rem 3rem; cursor: grab; }
+.map-stage.tilted { --rx: 48deg; --rz: -8deg; padding: 0 1.5rem 3rem; cursor: grab; }
 .map-plane {
     position: relative; width: 100%; max-width: 640px; margin: 0 auto;
     transform: rotateX(var(--rx)) rotateZ(var(--rz)); transform-style: preserve-3d;
-    transition: transform .8s ease;
+    transition: transform .9s cubic-bezier(.2,.8,.2,1);
 }
 .map-stage.tilted .map-plane { margin-top: -8%; margin-bottom: -14%; }
-.map-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.map-side path { fill: #0b0c1a; }
+.map-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 22px #8b8fe055); }
+.map-svg path { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.map-side path { fill: #12142e; stroke: #12142e; stroke-width: 3px; }
 .map-top .area {
-    fill: color-mix(in srgb, #6b70c0 var(--heat), #262948);
-    /* 좌표가 미터(수십만) 단위라 굵기를 %로 주면 엄청 굵어진다 → 화면 픽셀 기준(non-scaling-stroke) 1px */
-    stroke: #8b8fd4; stroke-opacity: .5; stroke-width: 1px; vector-effect: non-scaling-stroke;
-    cursor: pointer; transition: fill .3s;
+    fill: color-mix(in srgb, #9a9cf0 var(--heat), #3a3f78);
+    stroke: #ffffff; stroke-opacity: .28; stroke-width: 1px;
+    cursor: pointer; transition: fill .35s ease, stroke-opacity .35s ease;
 }
-.map-top .area:hover { fill: #6a70bd; }
-.map-top .area.selected { stroke: #ffe08a; stroke-opacity: 1; stroke-width: 2px; }
-.map-top .area.reach-3 { fill: #ffe08a33; }
-.map-top .area.reach-2 { fill: #ffe08a66; }
-.map-top .area.reach-1 { fill: #ffe08aa6; }
-.map-top .area.mine { stroke: #ffe08a; stroke-opacity: 1; stroke-width: 2.5px; }
-.map-outline { stroke: #ffe08a99; stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.map-svg path { vector-effect: non-scaling-stroke; }
+.map-top .area:hover { fill: color-mix(in srgb, #b4b6ff var(--heat), #4a4f90); stroke-opacity: .6; }
+.map-top .area.selected { stroke: #ffe7a3; stroke-opacity: 1; stroke-width: 2px; }
+.map-top .area.reach-3 { fill: #ffe7a340; }
+.map-top .area.reach-2 { fill: #ffe7a370; }
+.map-top .area.reach-1 { fill: #ffe7a3a8; }
+.map-top .area.mine { stroke: #ffe7a3; stroke-opacity: 1; stroke-width: 2.5px; }
+.map-outline { stroke: #ffe7a3aa; stroke-width: 2px; }
 
 .map-pins { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
-.pin {
-    position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none;
-    transform-style: preserve-3d; pointer-events: auto;
-    /* 바닥(지도)의 기울기를 거꾸로 돌려 달이 늘 정면을 보게 세운다 */
-    transform: rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx)));
-    transition: transform .8s ease;
+/* 바닥에 비친 달빛 (지도 면에 누워 있음) */
+.pin-glow {
+    position: absolute; width: var(--g); height: var(--g); transform: translate(-50%, -50%);
+    border-radius: 50%; background: radial-gradient(circle, #ffe7a366 0%, #ffe7a322 40%, transparent 70%);
 }
+.pin-anchor { position: absolute; width: 2px; height: 2px; margin: -1px 0 0 -1px; }
+/* 달은 3D 면 밖의 평평한 층에 놓고 기준점 위치만 따라간다 (map.js place) */
+.pin-layer { position: absolute; inset: 0; pointer-events: none; }
+.pin { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; pointer-events: auto; }
 .pin-body {
-    position: absolute; left: 0; bottom: 0; transform: translateX(-50%);
+    position: absolute; left: 0; bottom: 4px; transform: translateX(-50%);
     display: flex; flex-direction: column; align-items: center; cursor: pointer;
 }
-.pin-body svg { filter: drop-shadow(0 0 6px #ffe08a66); transition: transform .2s; }
-.pin.empty .pin-body svg { filter: none; opacity: .75; }
-.pin:hover .pin-body svg, .pin:focus-visible .pin-body svg { transform: scale(1.15); }
-.pin-beam { width: 2px; height: 22px; background: linear-gradient(#ffe08acc, #ffe08a00); }
-.map-stage:not(.tilted) .pin-beam { height: 4px; }
-.pin.empty .pin-beam { background: linear-gradient(#8b8fa8aa, #8b8fa800); height: 10px; }
+.map-stage.tilted .pin-body { bottom: 8px; }
+.pin-float { position: relative; display: block; animation: moon-bob 4s ease-in-out infinite; animation-delay: calc(-1 * var(--delay, 0s)); }
+@keyframes moon-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.moon-orb {
+    display: block; border-radius: 50%;
+    box-shadow: 0 0 0 1.5px #ffffff22, 0 0 16px 3px #ffe7a355, 0 4px 10px #0005;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+}
+.moon-orb svg { display: block; }
+.moon-orb.none { box-shadow: 0 0 0 1px #ffffff33, 0 0 8px #8b8fe055; opacity: .8; }
+.pin:hover .moon-orb, .pin:focus-visible .moon-orb, .pin.selected .moon-orb {
+    transform: scale(1.12); box-shadow: 0 0 0 2px #ffe7a3, 0 0 22px 6px #ffe7a377, 0 4px 10px #0005;
+}
+.pin:focus-visible { outline: none; }
 .pin-count {
-    position: absolute; top: -4px; left: calc(100% - 4px); min-width: 18px; padding: 0 5px; border-radius: 9px;
-    background: #12142a; color: #ffe08a; border: 1px solid #ffe08a88;
-    font-size: 11px; font-weight: 700; line-height: 16px;
+    position: absolute; right: -6px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 6px;
+    border-radius: 999px; background: #fff3cc; color: #3a2f0b; border: 2px solid #23264d;
+    font-size: 11px; font-weight: 700; line-height: 16px; text-align: center;
+    box-shadow: 0 2px 6px #0004;
 }
-.pin-body > svg + .pin-count { margin-left: 0; }
 .pin-label {
-    position: absolute; top: 100%; margin-top: 2px; white-space: nowrap;
-    font-size: 11px; color: #e7e8f5; text-shadow: 0 1px 2px #000;
+    margin-top: 4px; white-space: nowrap; padding: 2px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: -.01em; color: #eef0ff;
+    background: #14163acc; box-shadow: 0 0 0 1px #ffffff1a, 0 2px 6px #0004;
+    backdrop-filter: blur(4px);
+    transition: background .2s, color .2s;
 }
-.map-stage[data-view="local"] .pin-label { font-size: 10px; }
-.map-legend { flex-wrap: wrap; row-gap: .25rem; }
+.pin.selected .pin-label, .pin:hover .pin-label { background: #fff3cc; color: #2a2410; }
+/* 달이 없는 지역은 이름을 숨겨 복잡하지 않게 (마우스를 올리거나 고르면 보임) */
+.pin.empty .pin-label { opacity: 0; transform: translateY(-2px); transition: opacity .2s, transform .2s; }
+.pin.empty:hover .pin-label, .pin.empty.selected .pin-label { opacity: 1; transform: none; }
+.map-stage[data-view="local"] .pin-label { font-size: 11px; }
+/* 전국 보기는 시·도가 촘촘해 이름표가 겹치므로 평소엔 숨기고, 마우스를 올리거나 고른 곳만 보여 준다 */
+.map-stage[data-view="nation"] .pin-label { opacity: 0; transform: translateY(-3px); transition: opacity .2s, transform .2s; }
+.map-stage[data-view="nation"] .pin:hover .pin-label,
+.map-stage[data-view="nation"] .pin:focus-visible .pin-label,
+.map-stage[data-view="nation"] .pin.selected .pin-label { opacity: 1; transform: none; }
+.map-legend { flex-wrap: wrap; row-gap: .35rem; }
 .map-legend > span { white-space: nowrap; }
-.map-legend svg { vertical-align: middle; }
-.map-svg { filter: drop-shadow(0 0 18px #6b70c055); }
-.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-.swatch.reach-1 { background: #ffe08aa6; }
-.swatch.reach-2 { background: #ffe08a66; }
-.swatch.reach-3 { background: #ffe08a33; border: 1px solid #ffe08a55; }
-@media (prefers-reduced-motion: reduce) { .map-plane, .pin { transition: none; } }
+.map-legend .moon-orb { display: inline-block; vertical-align: middle; box-shadow: 0 0 0 1px #0001; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 4px; vertical-align: -1px; }
+.swatch.reach-1 { background: #f5c96aa8; }
+.swatch.reach-2 { background: #f5c96a70; }
+.swatch.reach-3 { background: #f5c96a40; border: 1px solid #f5c96a55; }
+@media (prefers-reduced-motion: reduce) { .map-plane, .pin { transition: none; } .pin-float { animation: none; } }
 
 /* ── 이달의 달 ───────────────────────────────────────── */
 .stat-tile { background: #fff; border-radius: .75rem; padding: 1rem 1.25rem; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075); }
