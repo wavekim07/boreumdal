@@ -8,9 +8,10 @@
     <c:when test="${empty sessionScope.loginUser}">
         <%-- 처음 온 사람용 안내: 규칙을 3줄로, 달 4단계를 그림으로 --%>
         <section class="intro mb-4">
-            <div class="intro-moon moon moon-full" aria-hidden="true"></div>
-            <h1 class="fw-bold">마음이 모이면,<br>달이 차올라요</h1>
-            <p class="intro-lead">보름달은 이름 없이 마음을 띄우는 동네 하늘이에요.</p>
+            <%-- 초승달부터 보름달까지 천천히 차오르는 달 (아래 스크립트가 class를 바꾸면 moon.js가 부드럽게 다시 그림) --%>
+            <div class="intro-moon moon moon-crescent" data-fill-loop aria-hidden="true"></div>
+            <h1 class="fw-bold">오늘 밤, 누군가의 달을<br>함께 채워 주세요</h1>
+            <p class="intro-lead">말하기 어려운 하루를 이름 없이 띄우면, 이웃의 응원이 모여 더 멀리 비춰 줘요.<br>응원이 멈추면 달은 조용히 저물어요.</p>
             <ol class="intro-steps">
                 <li><strong>달을 띄워요.</strong> 글은 내 동네에만 초승달로 떠올라요.</li>
                 <li><strong>이웃이 응원해요.</strong> 응원이 모이면 달이 차오르고, 가까운 동네부터 차례로 퍼져요.</li>
@@ -32,6 +33,7 @@
     <c:when test="${not sessionScope.loginUser.hasRegion}">
         <section class="home-hero mb-4">
             <h1 class="fw-bold">반가워요, <c:out value="${sessionScope.loginUser.nickname}"/> 님</h1>
+            <p class="home-slogan mb-2">오늘 밤, 누군가의 달을 함께 채워 주세요</p>
             <p class="mb-3">먼저 내 동네를 정하면 그 동네 하늘에 떠 있는 달을 볼 수 있어요.</p>
             <a class="btn btn-warning fw-semibold" href="${ctx}/me/region">내 동네 정하기</a>
         </section>
@@ -55,7 +57,28 @@
                 <a class="btn btn-warning fw-semibold" href="${ctx}/feed">동네 피드 보기</a>
                 <a class="btn btn-outline-light" href="${ctx}/post/write">🌒 달 띄우기</a>
             </div>
+            <p class="home-slogan mt-3 mb-0">오늘 밤, 누군가의 달을 함께 채워 주세요</p>
         </section>
+
+        <%-- 처음 온 사람이 "왜 응원하지?"를 알 수 있게 접이식 안내. 펼침 여부는 이 브라우저에만 기억 --%>
+        <details class="home-about card border-0 shadow-sm mb-4" id="homeAbout">
+            <summary class="card-body py-3"><i class="bi bi-question-circle"></i> 처음이에요? 보름달은 이렇게 움직여요</summary>
+            <div class="card-body pt-0">
+                <p class="mb-2">말하기 어려운 하루를 이름 없이 띄우면, 이웃의 응원이 모여 더 멀리 비춰 줘요.</p>
+                <ol class="mb-0 small">
+                    <li><strong>달을 띄워요.</strong> 글은 내 동네에만 초승달로 떠올라요.</li>
+                    <li><strong>이웃이 응원해요.</strong> 응원이 모이면 달이 차오르고, 가까운 동네부터 주민 20만 명, 200만 명, 전국으로 퍼져요.</li>
+                    <li><strong>응원이 끊기면 저물어요.</strong> 응원 점수는 12시간마다 절반이 돼요. 그래서 지금 마음이 모이는 이야기만 하늘에 남아요.</li>
+                </ol>
+            </div>
+        </details>
+        <script>
+            (function () {
+                const d = document.getElementById('homeAbout');
+                try { d.open = localStorage.getItem('boreum.about') !== 'closed'; } catch (e) { d.open = true; }
+                d.addEventListener('toggle', () => { try { localStorage.setItem('boreum.about', d.open ? 'open' : 'closed'); } catch (e) {} });
+            })();
+        </script>
 
         <c:if test="${requestScope.risenCount > 0}">
             <a class="alert alert-warning d-flex align-items-center gap-2 text-decoration-none shadow-sm" href="${ctx}/me/posts">
@@ -72,7 +95,7 @@
                         <p class="small text-secondary mb-3">곧 저물 것 같은 이웃의 달이에요. 응원 하나면 더 오래 떠 있어요.</p>
                         <c:choose>
                             <c:when test="${empty home.waiting()}">
-                                <p class="small text-body-tertiary mb-0">지금은 응원을 기다리는 달이 없어요. 모두 응원했거나 아직 달이 없어요.</p>
+                                <div class="home-empty"><i class="bi bi-check2-circle"></i><span>지금은 응원을 기다리는 달이 없어요.<br>모두 응원했거나 아직 달이 없어요.</span></div>
                             </c:when>
                             <c:otherwise>
                                 <div class="list-group list-group-flush">
@@ -115,8 +138,11 @@
                                 <a class="btn btn-sm btn-outline-dark mt-3" href="${ctx}/me/posts">내 달 보관함</a>
                             </c:when>
                             <c:otherwise>
-                                <p class="small text-secondary">지금 떠 있는 내 달이 없어요. 오늘 마음을 하나 띄워 볼까요?</p>
-                                <a class="btn btn-sm btn-warning" href="${ctx}/post/write">🌒 달 띄우기</a>
+                                <div class="home-empty">
+                                    <div class="moon moon-sm moon-ghost" aria-hidden="true"></div>
+                                    <span>지금 떠 있는 내 달이 없어요.<br>오늘 마음을 하나 띄워 볼까요?</span>
+                                    <a class="btn btn-sm btn-warning" href="${ctx}/post/write">🌒 달 띄우기</a>
+                                </div>
                             </c:otherwise>
                         </c:choose>
                     </div>
@@ -128,7 +154,7 @@
                         <h5 class="fw-bold mb-1">지금 가장 밝은 달</h5>
                         <p class="small text-secondary mb-3">우리 동네 하늘에서 응원을 가장 많이 받고 있는 달이에요.</p>
                         <c:choose>
-                            <c:when test="${empty home.brightest()}"><p class="small text-body-tertiary mb-0">아직 떠 있는 달이 없어요.</p></c:when>
+                            <c:when test="${empty home.brightest()}"><div class="home-empty"><i class="bi bi-moon-stars"></i><span>아직 떠 있는 달이 없어요.</span></div></c:when>
                             <c:otherwise>
                                 <div class="list-group list-group-flush">
                                     <c:forEach var="p" items="${home.brightest()}">
@@ -172,4 +198,17 @@
     </c:otherwise>
 </c:choose>
 
+<script>
+    // 로그인 전 첫 화면의 달: 초승달 → 반달 → 차오르는 달 → 보름달을 천천히 반복
+    (function () {
+        const m = document.querySelector('[data-fill-loop]');
+        if (!m || matchMedia('(prefers-reduced-motion: reduce)').matches) { m && (m.className = 'intro-moon moon moon-full'); return; }
+        const steps = ['moon-crescent', 'moon-half', 'moon-gibbous', 'moon-full'];
+        let i = 0;
+        setInterval(() => {
+            i = (i + 1) % (steps.length + 1);          // 보름달에서 한 박자 더 머문 뒤 다시 초승달로
+            if (i < steps.length) m.className = 'intro-moon moon ' + steps[i];
+        }, 1400);
+    })();
+</script>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

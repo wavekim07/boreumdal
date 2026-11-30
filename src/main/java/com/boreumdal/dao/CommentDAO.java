@@ -92,4 +92,16 @@ public class CommentDAO {
         m.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
         return m;
     }
+
+    /** 이달의 달 「함께한 마음」: since 이후 남겨진(지우지 않은) 댓글 수 */
+    public int countSince(java.time.LocalDateTime since) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM comments WHERE deleted = 0 AND created_at >= ?")) {
+            ps.setTimestamp(1, java.sql.Timestamp.valueOf(since));
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
 }

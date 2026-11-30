@@ -113,4 +113,17 @@ public class CheerDAO {
         }
         return result;
     }
+
+    /** 이달의 달 「함께한 마음」: since 이후 [응원을 보낸 회원 수, 응원을 받은 글 수] */
+    public int[] countActivitySince(LocalDateTime since) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "SELECT COUNT(DISTINCT member_id), COUNT(DISTINCT post_id) FROM cheers WHERE created_at >= ?")) {
+            ps.setTimestamp(1, java.sql.Timestamp.valueOf(since));
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return new int[] {rs.getInt(1), rs.getInt(2)};
+            }
+        }
+    }
 }

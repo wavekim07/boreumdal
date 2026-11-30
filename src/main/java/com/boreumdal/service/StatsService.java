@@ -12,10 +12,8 @@ import java.util.Map;
 
 import com.boreumdal.dao.CheerDAO;
 import com.boreumdal.dao.PostDAO;
-import com.boreumdal.dao.RegionDAO;
 import com.boreumdal.model.Member;
 import com.boreumdal.model.Post;
-import com.boreumdal.model.Region;
 
 /**
  * 이달의 달: 기간(이번 주 / 이번 달) 동안 가장 높이 차오른 달 순위와 통계.
@@ -37,8 +35,21 @@ public class StatsService {
         public int fullPercent() { return posts == 0 ? 0 : Math.round(full * 100f / posts); }
     }
 
+    /**
+     * @param journey  달의 여정: [k] = 이 기간에 떠오른 달 중 k단계(1 초승달 ~ 4 보름달) 이상까지 차오른 달 수
+     * @param together 함께한 마음: 이 기간에 오간 응원·댓글
+     */
     public record Stats(Period period, LocalDateTime from, LocalDateTime to, int posts, int cheers, int fullCount,
-                        List<Ranked> top, List<Group> bySido, List<Group> bySize, int[] cheersByHour, int maxHour) {
+                        List<Ranked> top, List<Group> bySido, int[] journey, Together together) {
+        /** 달의 여정 막대 길이(%) : 떠오른 달 전체 대비 */
+        public int journeyPercent(int level) { return posts == 0 ? 0 : Math.round(journey[level] * 100f / posts); }
+    }
+
+    /**
+     * 함께한 마음: 주민 수를 분모로 쓰지 않고, 이 기간 동안 회원들이 실제로 주고받은 것만 센다.
+     * (언제 쓴 글이든 이 기간에 보낸 응원·댓글이면 포함)
+     */
+    public record Together(int cheerers, int cheeredPosts, int comments) {
     }
 
     /** 표본이 적은 묶음은 흐리게 (설계 8장: 글 5개 미만) */
@@ -47,10 +58,8 @@ public class StatsService {
 
     private final PostDAO postDAO = new PostDAO();
     private final CheerDAO cheerDAO = new CheerDAO();
-    private final RegionDAO regionDAO = new RegionDAO();
+    private final com.boreumdal.dao.CommentDAO commentDAO = new com.boreumdal.dao.CommentDAO();
     private final PostService postService = new PostService();
-
-    private static volatile Map<String, Region> regionCache;
 
     public Stats stats(Period period, Member viewer) throws SQLException {
         LocalDateTime now = cheerDAO.now();
@@ -63,14 +72,13 @@ public class StatsService {
         Map<Long, List<LocalDateTime>> cheers = cheerDAO.findTimesByPosts(ids);
 
         int cheerTotal = 0, full = 0;
-        int[] byHour = new int[24];
+        int[] journey = new int[5];
         for (Post p : posts) {
             List<LocalDateTime> times = cheers.getOrDefault(p.getId(), List.of());
             MoonState.apply(p, times, now);
-            for (LocalDateTime t : times) {
-                if (!t.isBefore(from)) { cheerTotal++; byHour[t.getHour()]++; }
-            }
+            for (LocalDateTime t : times) if (!t.isBefore(from)) cheerTotal++;
             if (p.getMaxStage() == 4) full++;
+            for (int k = 1; k <= Math.min(4, p.getMaxStage()); k++) journey[k]++;
         }
 
         // 순위: 최고 도달 단계 → 응원 수 → 먼저 쓴 글
@@ -84,23 +92,14 @@ public class StatsService {
             top.add(new Ranked(top.size() + 1, p, area(p.getOriginRegionName()), v != null && v.canView()));
         }
 
-        Map<String, Region> regions = regions();
         Map<String, int[]> sido = new LinkedHashMap<>();       // [글, 보름달, 최고단계 합]
-        Map<String, int[]> size = new LinkedHashMap<>();
-        for (String k : new String[] {"작은 동 (1만 명 미만)", "중간 동 (1만~3만 명)", "큰 동 (3만 명 이상)"}) size.put(k, new int[3]);
-        for (Post p : posts) {
-            String sidoName = p.getOriginRegionName().split(" ")[0];
-            add(sido.computeIfAbsent(sidoName, k -> new int[3]), p);
-            Region r = regions.get(p.getOriginRegionCode());
-            if (r == null) continue;
-            int pop = r.getPopulation();
-            add(size.get(pop < 10_000 ? "작은 동 (1만 명 미만)" : pop < 30_000 ? "중간 동 (1만~3만 명)" : "큰 동 (3만 명 이상)"), p);
-        }
+        for (Post p : posts) add(sido.computeIfAbsent(p.getOriginRegionName().split(" ")[0], k -> new int[3]), p);
         List<Group> bySido = groups(sido);
         bySido.sort(Comparator.comparingInt(Group::posts).reversed());
-        int maxHour = 0;
-        for (int h : byHour) maxHour = Math.max(maxHour, h);
-        return new Stats(period, from, now, posts.size(), cheerTotal, full, top, bySido, groups(size), byHour, maxHour);
+
+        int[] c = cheerDAO.countActivitySince(from);
+        Together together = new Together(c[0], c[1], commentDAO.countSince(from));
+        return new Stats(period, from, now, posts.size(), cheerTotal, full, top, bySido, journey, together);
     }
 
     private static void add(int[] g, Post p) {
@@ -122,12 +121,4 @@ public class StatsService {
         return w.length >= 3 ? String.join(" ", java.util.Arrays.copyOf(w, w.length - 1)) : originName;
     }
 
-    private Map<String, Region> regions() throws SQLException {
-        if (regionCache == null) {
-            Map<String, Region> m = new java.util.HashMap<>();
-            for (Region r : regionDAO.findAllWithPopulation()) m.put(r.getRegionCode(), r);
-            regionCache = m;
-        }
-        return regionCache;
-    }
 }

@@ -110,7 +110,9 @@
         pins.append(anchor);
         const pin = document.createElement('button');
         pin.type = 'button';
-        pin.className = 'pin' + (a.active ? '' : ' empty') + (a.mine ? ' mine' : '');
+        // 우리 동네 보기에서 달이 하나뿐인 작은 동은 이름을 숨겨 두고, 올리거나 고를 때만 보여 준다 (이름이 겹쳐 읽기 어려워서)
+        const quiet = local && a.active === 1 && a.best < 3 && !a.mine;
+        pin.className = 'pin' + (a.active ? '' : ' empty') + (quiet ? ' quiet' : '') + (a.mine ? ' mine' : '');
         pin.style.setProperty('--delay', (Math.abs(a.x + a.y) % 2000) / 1000 + 's');   // 달마다 조금씩 다르게 둥실
         placed.push([anchor, pin]);
         pin.dataset.code = a.code;
@@ -147,12 +149,15 @@
     if (emptyBox) {
         const empty = areas.filter(a => a.active === 0).sort((p, q) => p.name.localeCompare(q.name, 'ko'));
         if (empty.length) {
-            const title = document.createElement('div');
-            title.className = 'small text-secondary mb-1';
-            title.textContent = `아직 달이 없는 동 ${empty.length}곳`;
-            emptyBox.append(title);
+            // 동이 많으면 길어지므로 접어 두고, 누르면 펼친다
+            const box = document.createElement('details');
+            box.className = 'empty-list';
+            const title = document.createElement('summary');
+            title.className = 'small text-secondary';
+            title.textContent = `아직 달이 없는 동 ${empty.length}곳 보기`;
+            box.append(title);
             const wrap = document.createElement('div');
-            wrap.className = 'd-flex flex-wrap gap-1';
+            wrap.className = 'd-flex flex-wrap gap-1 mt-2';
             empty.forEach(a => {
                 const b = document.createElement('button');
                 b.type = 'button';
@@ -161,7 +166,8 @@
                 b.addEventListener('click', () => show(a));
                 wrap.append(b);
             });
-            emptyBox.append(wrap);
+            box.append(wrap);
+            emptyBox.append(box);
         }
     }
 

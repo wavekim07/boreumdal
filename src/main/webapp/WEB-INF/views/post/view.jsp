@@ -104,17 +104,19 @@
 
 <%-- 단계별로 어디까지 보이는지 간단히 (자세한 숫자는 글쓴이만 "달빛이 닿는 곳"에서) --%>
 <c:set var="lv" value="${post.currentStage.level}"/>
-<h5 class="fw-bold">이 달이 보이는 곳</h5>
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+<h5 class="fw-bold mb-1">이 달이 보이는 곳</h5>
+<p class="small text-secondary mb-3">응원이 모이면 오른쪽으로 차올라 더 넓게 보여요.</p>
 <ol class="stage-ladder list-unstyled mb-2">
     <li class="${lv == 1 ? 'now' : (lv > 1 ? 'past' : '')}"><div class="moon moon-sm moon-crescent"></div><div><strong>초승달</strong><span><c:out value="${post.originRegionName}"/></span></div></li>
     <li class="${lv == 2 ? 'now' : (lv > 2 ? 'past' : '')}"><div class="moon moon-sm moon-half"></div><div><strong>반달</strong><span>주변 동네 <fmt:formatNumber value="${view.reach()[2][0]}"/>곳</span></div></li>
     <li class="${lv == 3 ? 'now' : (lv > 3 ? 'past' : '')}"><div class="moon moon-sm moon-gibbous"></div><div><strong>차오르는 달</strong><span>동네 <fmt:formatNumber value="${view.reach()[3][0]}"/>곳</span></div></li>
     <li class="${lv == 4 ? 'now' : ''}"><div class="moon moon-sm moon-full"></div><div><strong>보름달</strong><span>전국</span></div></li>
 </ol>
-<p class="small text-secondary mb-4">
-    응원이 모이면 오른쪽으로 차올라 더 넓게 보여요.
-    <c:if test="${view.author()}"><a href="${pageContext.request.contextPath}/me/criteria?id=${post.id}">내 달빛이 닿는 곳 자세히 보기 →</a></c:if>
-</p>
+<c:if test="${view.author()}"><p class="small mb-0 mt-2"><a href="${pageContext.request.contextPath}/me/criteria?id=${post.id}">내 달빛이 닿는 곳 자세히 보기 →</a></p></c:if>
+    </div>
+</section>
 
 <%-- 댓글: 이름 대신 "글쓴이"·"이웃 N" (CommentService). 응원 점수에는 들어가지 않는다 --%>
 <section id="comments" class="card border-0 shadow-sm mb-4">

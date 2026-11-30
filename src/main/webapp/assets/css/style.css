@@ -140,8 +140,11 @@ body { background: #f7f7fb; }
 }
 .pin.selected .pin-label, .pin:hover .pin-label { background: #fff3cc; color: #2a2410; }
 /* 달이 없는 지역은 이름을 숨겨 복잡하지 않게 (마우스를 올리거나 고르면 보임) */
-.pin.empty .pin-label { opacity: 0; transform: translateY(-2px); transition: opacity .2s, transform .2s; }
-.pin.empty:hover .pin-label, .pin.empty.selected .pin-label { opacity: 1; transform: none; }
+.pin.empty .pin-label, .pin.quiet .pin-label { opacity: 0; transform: translateY(-2px); transition: opacity .2s, transform .2s; }
+.pin.empty:hover .pin-label, .pin.empty.selected .pin-label,
+.pin.quiet:hover .pin-label, .pin.quiet.selected .pin-label, .pin.quiet:focus-visible .pin-label { opacity: 1; transform: none; }
+.empty-list summary { cursor: pointer; width: fit-content; }
+.empty-list summary:hover { color: #4b4f9e !important; }
 .map-stage[data-view="local"] .pin-label { font-size: 11px; }
 /* 전국 보기는 시·도가 촘촘해 이름표가 겹치므로 평소엔 숨기고, 마우스를 올리거나 고른 곳만 보여 준다 */
 .map-stage[data-view="nation"] .pin-label { opacity: 0; transform: translateY(-3px); transition: opacity .2s, transform .2s; }
@@ -164,11 +167,13 @@ body { background: #f7f7fb; }
 .rank-list .list-group-item::before { font-weight: 700; color: #8b8fa8; min-width: 1.5rem; }
 .rank-list .rank-top::before { color: #c99a00; }
 .table td, .table th { font-variant-numeric: tabular-nums; }
-.hour-chart { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-bottom: 18px; position: relative; }
-.hour-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
-.hour-bar { background: #6b70c0; border-radius: 3px 3px 0 0; min-height: 1px; }
-.hour-col:hover .hour-bar { background: #c99a00; }
-.hour-label { position: absolute; bottom: -18px; left: 0; font-size: 11px; color: #6c757d; }
+.journey-row { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; }
+.journey-row .moon.moon-sm { width: 26px; height: 26px; flex-shrink: 0; }
+.journey-name { width: 7.5rem; white-space: nowrap; flex-shrink: 0; font-size: .9rem; }
+.journey-track { flex: 1; height: 10px; background: #eef0f7; border-radius: 5px; overflow: hidden; }
+.journey-bar { height: 100%; background: linear-gradient(90deg, #8a8fd6, #e8c35a); border-radius: 5px; transition: width .6s; }
+.journey-num { width: 5.5rem; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.together-num { font-size: 1.6rem; font-weight: 700; color: #4b4f9e; font-variant-numeric: tabular-nums; }
 
 /* ── 처음 온 사람용 안내 ─────────────────────────────── */
 .intro {
@@ -241,3 +246,18 @@ tr.text-body-tertiary > td { opacity: .5; }
 .moon-pick-text { min-width: 0; flex: 1; display: block; overflow: hidden; }
 .moon-pick-meta { display: block; font-size: .75rem; color: #6c757d; }
 .moon-pick-body { display: block; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── 홈 빈 상태: 빈 카드가 휑하지 않게 가운데 정렬 ── */
+.home-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; text-align: center;
+  min-height: 9rem; padding: 1rem; border: 1px dashed #d9dbe8; border-radius: .75rem; color: #8a8ea3; font-size: .9rem; }
+.home-empty > i { font-size: 1.6rem; color: #b5b8cc; }
+.moon.moon-ghost { background: transparent; border: 1.5px dashed #c3c6d9; box-shadow: none; }
+.moon.moon-ghost svg { display: none; }
+
+/* ── 홈 슬로건·안내 ── */
+.home-slogan { color: #ffe08a; font-weight: 600; letter-spacing: -.01em; }
+.home-about summary { cursor: pointer; list-style: none; font-weight: 600; }
+.home-about summary::-webkit-details-marker { display: none; }
+.home-about summary::after { content: "\F282"; font-family: bootstrap-icons; float: right; transition: transform .2s; }
+.home-about[open] summary::after { transform: rotate(180deg); }
+.home-about li { margin-bottom: .25rem; }
