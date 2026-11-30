@@ -47,7 +47,26 @@ public class FeedService {
             case SCORE -> Comparator.comparingDouble(Post::getScore).reversed().thenComparing(latest);
             case FADING -> Comparator.comparingDouble(Post::getScore).thenComparing(latest);
         });
-        return paginate(visible, page);
+        Page result = paginate(visible, page);
+        // 피드 카드용: 이미 응원했는지, 쓴 지 얼마나 됐는지 (이 페이지 글만)
+        List<Long> ids = new ArrayList<>();
+        for (Post p : result.items()) ids.add(p.getId());
+        java.util.Set<Long> cheered = cheerDAO.cheeredAmong(viewer.getId(), ids);
+        LocalDateTime now = cheerDAO.now();
+        for (Post p : result.items()) {
+            p.setCheeredByMe(cheered.contains(p.getId()));
+            p.setAgoText(ago(p.getCreatedAt(), now));
+        }
+        return result;
+    }
+
+    /** 방금 / N분 전 / N시간 전 / N일 전 */
+    static String ago(LocalDateTime t, LocalDateTime now) {
+        long min = java.time.Duration.between(t, now).toMinutes();
+        if (min < 1) return "방금";
+        if (min < 60) return min + "분 전";
+        if (min < 60 * 24) return (min / 60) + "시간 전";
+        return (min / (60 * 24)) + "일 전";
     }
 
     /** 지금 내 동네 하늘에 보이는 글 전부 (내 글 포함, 사라진 달 제외). 홈 화면도 이것을 쓴다 */

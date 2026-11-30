@@ -3,6 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<div class="feed-wrap wide">
 
 <h2 class="fw-bold mb-1">달빛이 닿는 곳</h2>
 <p class="text-secondary">내 달이 차오를 때마다 어디까지 보이고, 다음 단계까지 응원이 얼마나 필요한지 보여 줘요. 숫자는 글을 쓴 순간에 정해져요.</p>
@@ -89,4 +90,5 @@
     </c:otherwise>
 </c:choose>
 
+</div>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

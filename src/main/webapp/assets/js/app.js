@@ -42,3 +42,33 @@
         }
     });
 })();
+
+// 동네 피드의 응원 버튼: 글 상세와 같은 /post/cheer 를 부르고, 그 카드의 달·단계·응원 수만 바꾼다.
+(function () {
+    document.querySelectorAll('.feed-card [data-cheer-url]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const card = btn.closest('.feed-card');
+            const msg = card.querySelector('[data-feed-msg]');
+            btn.disabled = true;
+            try {
+                const res = await fetch(btn.dataset.cheerUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ postId: card.dataset.postId })
+                });
+                const data = await res.json();
+                if (!data.ok) { msg.textContent = data.message; btn.disabled = false; return; }
+                const moon = card.querySelector('[data-feed-moon]');
+                moon.className = 'moon moon-sm ' + data.stageCss;
+                card.querySelector('[data-feed-stage]').textContent = data.stageLabel;
+                btn.classList.add('done');
+                btn.innerHTML = '🌙 응원했어요 <b></b>';
+                btn.querySelector('b').textContent = data.cheerCount;
+                msg.textContent = data.rose ? data.message : '';
+            } catch (e) {
+                msg.textContent = '응원을 보내지 못했어요. 잠시 후 다시 시도해 주세요.';
+                btn.disabled = false;
+            }
+        });
+    });
+})();

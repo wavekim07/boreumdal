@@ -31,6 +31,8 @@ public class Post {
     private boolean expired;
     private int cheerCount;
     private int commentCount;          // 피드: 지우지 않은 댓글 수
+    private boolean cheeredByMe;       // 피드: 보는 사람이 이미 응원했는지
+    private String agoText;            // 피드: "3시간 전"처럼 쓴 지 얼마나 됐는지
     private LocalDateTime fallAt;      // 응원이 더 없으면 한 단계 내려가는 시각 (초승달이면 null)
     private LocalDateTime expireAt;    // 응원이 더 없으면 사라지는 시각
     private String fallIn;             // 화면용 "약 3시간"
@@ -111,6 +113,10 @@ public class Post {
     public void setMyReachStage(int myReachStage) { this.myReachStage = myReachStage; }
     public int getCommentCount() { return commentCount; }
     public void setCommentCount(int commentCount) { this.commentCount = commentCount; }
+    public boolean isCheeredByMe() { return cheeredByMe; }
+    public void setCheeredByMe(boolean cheeredByMe) { this.cheeredByMe = cheeredByMe; }
+    public String getAgoText() { return agoText; }
+    public void setAgoText(String agoText) { this.agoText = agoText; }
     public int getCheerCount() { return cheerCount; }
     public void setCheerCount(int cheerCount) { this.cheerCount = cheerCount; }
     public boolean isExpired() { return expired; }

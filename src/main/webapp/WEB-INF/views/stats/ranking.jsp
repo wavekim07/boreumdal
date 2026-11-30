@@ -3,6 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<div class="feed-wrap wide">
 <c:set var="week" value="${stats.period() == 'WEEK'}"/>
 
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
@@ -65,4 +66,5 @@
 </c:choose>
 
 
+</div>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

@@ -3,6 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<div class="feed-wrap wide">
 
 <h2 class="fw-bold mb-1">내 달 보관함</h2>
 <p class="text-secondary">내가 띄운 달은 저문 뒤에도 여기 남아요 (최근 90일).</p>
@@ -51,7 +52,7 @@
                 <a class="list-group-item list-group-item-action d-flex gap-3 align-items-start py-3 ${p.expired ? 'opacity-75' : ''}" href="${ctx}/post/view?id=${p.id}">
                     <div class="moon moon-sm ${p.expired ? '' : p.currentStage.cssClass} flex-shrink-0" aria-hidden="true"></div>
                     <div class="flex-grow-1 overflow-hidden">
-                        <div class="text-truncate"><c:out value="${p.content}"/></div>
+                        <div class="line-clamp-2 mb-1"><c:out value="${p.content}"/></div>
                         <small class="text-secondary">
                             <c:choose>
                                 <c:when test="${p.expired}">저문 달</c:when>
@@ -72,4 +73,5 @@
     </c:otherwise>
 </c:choose>
 
+</div>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>
