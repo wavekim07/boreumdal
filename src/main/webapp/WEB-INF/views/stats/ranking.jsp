@@ -18,11 +18,19 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-4"><div class="stat-tile"><div class="stat-label">떠오른 달</div><div class="stat-value"><fmt:formatNumber value="${stats.posts()}"/></div></div></div>
-    <div class="col-4"><div class="stat-tile"><div class="stat-label">보낸 응원</div><div class="stat-value"><fmt:formatNumber value="${stats.cheers()}"/></div></div></div>
-    <div class="col-4"><div class="stat-tile"><div class="stat-label">🌕 보름달까지</div><div class="stat-value"><fmt:formatNumber value="${stats.fullCount()}"/></div></div></div>
-</div>
+<%-- 숫자 카드 대신 한 문장으로: 이 기간에 이웃들이 함께한 마음 (StatsService.Together) --%>
+<p class="together-line mb-4">
+    <i class="bi bi-moon-stars"></i>
+    <c:choose>
+        <c:when test="${stats.posts() == 0}">${week ? '이번 주' : '이번 달'}에는 아직 떠오른 달이 없어요. 첫 달을 띄워 보세요.</c:when>
+        <c:otherwise>
+            ${week ? '이번 주' : '이번 달'} 달 <strong><fmt:formatNumber value="${stats.posts()}"/>개</strong>가 떠올라
+            <strong>${stats.fullCount()}개</strong>가 보름달까지 차올랐어요.
+            이웃 <strong>${stats.together().cheerers()}명</strong>이 달 <strong>${stats.together().cheeredPosts()}개</strong>에 응원을 보냈고,
+            댓글 <strong>${stats.together().comments()}개</strong>가 오갔어요.
+        </c:otherwise>
+    </c:choose>
+</p>
 
 <h5 class="fw-bold">가장 높이 차오른 달</h5>
 <c:choose>
@@ -56,64 +64,5 @@
     </c:otherwise>
 </c:choose>
 
-<div class="row g-3">
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100"><div class="card-body">
-            <h6 class="fw-bold mb-1">달의 여정</h6>
-            <p class="small text-secondary">${week ? '이번 주' : '이번 달'}에 떠오른 달 ${stats.posts()}개가 어디까지 차올랐는지</p>
-            <c:set var="stageNames" value="${['', '초승달', '반달', '차오르는 달', '보름달']}"/>
-            <c:set var="stageCls" value="${['', 'moon-crescent', 'moon-half', 'moon-gibbous', 'moon-full']}"/>
-            <ul class="list-unstyled journey mb-2">
-                <c:forEach var="k" begin="1" end="4">
-                    <li class="journey-row">
-                        <span class="moon moon-sm ${stageCls[k]}" aria-hidden="true"></span>
-                        <span class="journey-name">${stageNames[k]}${k > 1 ? '까지' : ''}</span>
-                        <div class="journey-track"><div class="journey-bar" style="width: ${stats.journeyPercent(k)}%"></div></div>
-                        <span class="journey-num">${stats.journey()[k]}개 <small class="text-secondary">${stats.journeyPercent(k)}%</small></span>
-                    </li>
-                </c:forEach>
-            </ul>
-            <p class="small text-body-tertiary mb-0">각 달이 지금까지 도달한 가장 높은 단계 기준이에요. 최근에 떠오른 달은 아직 차오르는 중일 수 있어요.</p>
-        </div></div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm h-100"><div class="card-body">
-            <h6 class="fw-bold mb-1">함께한 마음</h6>
-            <p class="small text-secondary">${week ? '이번 주' : '이번 달'} 이웃들이 주고받은 마음</p>
-            <div class="row text-center g-2 mb-3">
-                <div class="col-4"><div class="together-num">${stats.together().cheerers()}</div><div class="small text-secondary">응원한 이웃</div></div>
-                <div class="col-4"><div class="together-num">${stats.together().cheeredPosts()}</div><div class="small text-secondary">응원받은 달</div></div>
-                <div class="col-4"><div class="together-num">${stats.together().comments()}</div><div class="small text-secondary">오간 댓글</div></div>
-            </div>
-            <p class="mb-0">
-                <c:choose>
-                    <c:when test="${stats.together().cheerers() == 0 and stats.together().comments() == 0}">아직 오간 마음이 없어요. 첫 응원을 보내 보세요.</c:when>
-                    <c:otherwise>${week ? '이번 주' : '이번 달'} 이웃 ${stats.together().cheerers()}명이 달 ${stats.together().cheeredPosts()}개에 응원을 보냈고, 댓글 ${stats.together().comments()}개가 오갔어요.</c:otherwise>
-                </c:choose>
-            </p>
-        </div></div>
-    </div>
-    <div class="col-12">
-        <div class="card border-0 shadow-sm"><div class="card-body">
-            <h6 class="fw-bold mb-1">시·도별 달</h6>
-            <p class="small text-secondary">글이 처음 떠오른 곳 기준</p>
-            <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
-                <thead><tr><th>시·도</th><th class="text-end">떠오른 달</th><th class="text-end">평균 최고 단계</th><th class="text-end">보름달 비율</th></tr></thead>
-                <tbody>
-                <c:forEach var="g" items="${stats.bySido()}">
-                    <tr class="${g.small() ? 'text-body-tertiary' : ''}">
-                        <td><c:out value="${g.name()}"/></td>
-                        <td class="text-end">${g.posts()}</td>
-                        <td class="text-end">${g.avgMaxStage()}</td>
-                        <td class="text-end">${g.fullPercent()}%</td>
-                    </tr>
-                </c:forEach>
-                </tbody>
-            </table>
-            </div>
-        </div></div>
-    </div>
-</div>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

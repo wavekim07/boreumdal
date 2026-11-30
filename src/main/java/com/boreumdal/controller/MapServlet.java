@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import com.boreumdal.model.Member;
 import com.boreumdal.service.MapService;
+import com.boreumdal.service.StatsService;
 import com.google.gson.Gson;
 
 import jakarta.servlet.ServletException;
@@ -17,6 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class MapServlet extends HttpServlet {
 
     private final MapService mapService = new MapService();
+    private final StatsService statsService = new StatsService();
     private final Gson gson = new Gson();   // 기본 설정이 < > & 를 < 등으로 바꿔 <script> 안에 넣어도 안전
 
     @Override
@@ -30,6 +32,7 @@ public class MapServlet extends HttpServlet {
                 if (data == null) req.setAttribute("localUnavailable", login == null ? "login" : "region");
             } else {
                 data = mapService.nation();
+                req.setAttribute("bySido", statsService.bySido(StatsService.Period.MONTH));
             }
             req.setAttribute("view", local ? "local" : "nation");
             req.setAttribute("map", data);

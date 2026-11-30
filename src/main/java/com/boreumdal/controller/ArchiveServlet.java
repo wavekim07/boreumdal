@@ -42,9 +42,17 @@ public class ArchiveServlet extends HttpServlet {
             for (Post p : posts) ids.add(p.getId());
             Map<Long, List<LocalDateTime>> cheers = cheerDAO.findTimesByPosts(ids);
             int risen = 0;
+            int[] journey = new int[5];     // 내 달의 여정: [k] = k단계(1 초승달 ~ 4 보름달) 이상까지 차오른 내 달 수
             for (Post p : posts) {
                 MoonState.apply(p, cheers.getOrDefault(p.getId(), List.of()), now);
                 if (!cheeredTab && p.isNewlyRisen()) risen++;
+                for (int k = 1; k <= Math.min(4, p.getMaxStage()); k++) journey[k]++;
+            }
+            if (!cheeredTab) {
+                int[] percent = new int[5];
+                for (int k = 1; k <= 4; k++) percent[k] = posts.isEmpty() ? 0 : Math.round(journey[k] * 100f / posts.size());
+                req.setAttribute("journey", journey);
+                req.setAttribute("journeyPercent", percent);
             }
             if (!cheeredTab && risen > 0) postDAO.markOwnerSeen(me.getId());   // 이번에 보여 줬으니 확인한 것으로
             req.setAttribute("posts", posts);

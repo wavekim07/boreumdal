@@ -181,16 +181,8 @@
         legend.append(s);
     });
 
-    // 입체 ↔ 평면
-    const tiltBtn = document.getElementById('tiltBtn');
-    tiltBtn.addEventListener('click', () => {
-        const on = stage.classList.toggle('tilted');
-        tiltBtn.setAttribute('aria-pressed', on);
-        tiltBtn.classList.toggle('active', on);
-        follow(1100);
-    });
-
-    // 끌어서 돌려 보기 (입체일 때만)
+    // 지도는 늘 입체(2.5D)로 보여 준다 (11-30 결정: 평면 전환 버튼 없앰)
+    // 끌어서 돌려 보기
     let dragX = null, rz = -12;
     stage.addEventListener('pointerdown', e => { if (stage.classList.contains('tilted') && !e.target.closest('.pin')) dragX = e.clientX; });
     window.addEventListener('pointermove', e => {
@@ -206,4 +198,15 @@
     // 처음에는 달이 가장 많은 곳(우리 동네 보기면 내 동)을 보여 줌
     const first = areas.find(a => a.mine) || areas.slice().sort((p, q) => q.active - p.active)[0];
     if (first) show(first);
+
+    // 전국 보기의 시·도별 표: 줄을 누르면 지도에서 그 시·도를 고른다
+    document.querySelectorAll('[data-sido]').forEach(row => {
+        const a = areas.find(x => x.name === row.dataset.sido);
+        if (!a) return;
+        row.classList.add('sido-link');
+        row.tabIndex = 0;
+        const pick = () => { show(a); stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+        row.addEventListener('click', pick);
+        row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
 })();

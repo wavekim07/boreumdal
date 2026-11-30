@@ -18,6 +18,26 @@
     </div>
 </c:if>
 
+<%-- 내 달의 여정: 최근 90일 내가 띄운 달이 각 단계까지 몇 개 갔는지 (ArchiveServlet) --%>
+<c:if test="${tab == 'mine' and not empty posts}">
+    <c:set var="stageNames" value="${['', '초승달', '반달', '차오르는 달', '보름달']}"/>
+    <c:set var="stageCls" value="${['', 'moon-crescent', 'moon-half', 'moon-gibbous', 'moon-full']}"/>
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <h6 class="fw-bold mb-1">내 달의 여정</h6>
+        <p class="small text-secondary mb-2">최근 90일 동안 띄운 달 ${posts.size()}개가 어디까지 차올랐는지예요.</p>
+        <ul class="list-unstyled journey mb-0">
+            <c:forEach var="k" begin="1" end="4">
+                <li class="journey-row">
+                    <span class="moon moon-sm ${stageCls[k]}" aria-hidden="true"></span>
+                    <span class="journey-name">${stageNames[k]}${k > 1 ? '까지' : ''}</span>
+                    <div class="journey-track"><div class="journey-bar" style="width: ${journeyPercent[k]}%"></div></div>
+                    <span class="journey-num">${journey[k]}개 <small class="text-secondary">${journeyPercent[k]}%</small></span>
+                </li>
+            </c:forEach>
+        </ul>
+    </div></div>
+</c:if>
+
 <c:choose>
     <c:when test="${empty posts}">
         <div class="card border-0 shadow-sm"><div class="card-body text-center py-5">

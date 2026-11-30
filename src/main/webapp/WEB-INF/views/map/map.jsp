@@ -14,14 +14,9 @@
             </c:choose>
         </p>
     </div>
-    <div class="d-flex gap-2">
-        <div class="btn-group" role="group" aria-label="지도 범위">
-            <a class="btn btn-sm ${view == 'nation' ? 'btn-dark' : 'btn-outline-dark'}" href="${ctx}/map">전국</a>
-            <a class="btn btn-sm ${view == 'local' ? 'btn-dark' : 'btn-outline-dark'}" href="${ctx}/map?view=local">우리 동네</a>
-        </div>
-        <button id="tiltBtn" type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="true">
-            <i class="bi bi-badge-3d"></i> 입체
-        </button>
+    <div class="btn-group" role="group" aria-label="지도 범위">
+        <a class="btn btn-sm ${view == 'nation' ? 'btn-dark' : 'btn-outline-dark'}" href="${ctx}/map">전국</a>
+        <a class="btn btn-sm ${view == 'local' ? 'btn-dark' : 'btn-outline-dark'}" href="${ctx}/map?view=local">우리 동네</a>
     </div>
 </div>
 
@@ -77,6 +72,29 @@
                 <div class="text-secondary small">지도에서 달을 누르면 그 지역의 숫자가 여기 나와요.</div>
             </div>
         </div>
+        <%-- 전국 보기: 이번 달 시·도별 달 (이달의 달 화면에서 옮겨 옴, StatsService.bySido) --%>
+        <c:if test="${view == 'nation' and not empty bySido}">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="fw-semibold mb-1">이번 달 시·도별 달</div>
+                    <div class="small text-secondary mb-2">글이 처음 떠오른 곳 기준이에요. 줄을 누르면 지도에서 보여 줘요.</div>
+                    <table class="table table-sm align-middle small mb-0 sido-table">
+                        <thead><tr><th>시·도</th><th class="text-end">달</th><th class="text-end">평균 단계</th><th class="text-end">보름달</th></tr></thead>
+                        <tbody>
+                        <c:forEach var="g" items="${bySido}">
+                            <tr data-sido="${g.name()}" class="${g.small() ? 'text-body-tertiary' : ''}">
+                                <td><c:out value="${g.name()}"/></td>
+                                <td class="text-end">${g.posts()}</td>
+                                <td class="text-end">${g.avgMaxStage()}</td>
+                                <td class="text-end">${g.fullPercent()}%</td>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                    <div class="small text-body-tertiary mt-2">흐린 줄은 달이 5개 미만이라 참고만 해 주세요.</div>
+                </div>
+            </div>
+        </c:if>
         <c:if test="${view == 'local'}">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">

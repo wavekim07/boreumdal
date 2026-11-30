@@ -35,14 +35,9 @@ public class StatsService {
         public int fullPercent() { return posts == 0 ? 0 : Math.round(full * 100f / posts); }
     }
 
-    /**
-     * @param journey  달의 여정: [k] = 이 기간에 떠오른 달 중 k단계(1 초승달 ~ 4 보름달) 이상까지 차오른 달 수
-     * @param together 함께한 마음: 이 기간에 오간 응원·댓글
-     */
+    /** @param together 함께한 마음: 이 기간에 오간 응원·댓글 (순위 위 한 문장) */
     public record Stats(Period period, LocalDateTime from, LocalDateTime to, int posts, int cheers, int fullCount,
-                        List<Ranked> top, List<Group> bySido, int[] journey, Together together) {
-        /** 달의 여정 막대 길이(%) : 떠오른 달 전체 대비 */
-        public int journeyPercent(int level) { return posts == 0 ? 0 : Math.round(journey[level] * 100f / posts); }
+                        List<Ranked> top, Together together) {
     }
 
     /**
@@ -61,25 +56,44 @@ public class StatsService {
     private final com.boreumdal.dao.CommentDAO commentDAO = new com.boreumdal.dao.CommentDAO();
     private final PostService postService = new PostService();
 
-    public Stats stats(Period period, Member viewer) throws SQLException {
-        LocalDateTime now = cheerDAO.now();
-        LocalDateTime from = period == Period.WEEK
+    private static LocalDateTime start(Period period, LocalDateTime now) {
+        return period == Period.WEEK
                 ? now.toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay()
                 : now.toLocalDate().withDayOfMonth(1).atStartOfDay();
+    }
+
+    /** 기간 안에 떠오른 글을 불러와 단계·응원 수를 계산해 둔다. cheersOut[0] 에 기간 안 응원 수를 담는다 */
+    private List<Post> loadPosts(LocalDateTime from, LocalDateTime now, int[] cheersOut) throws SQLException {
         List<Post> posts = postDAO.findCreatedBetween(from, now.plusSeconds(1), 0);
         List<Long> ids = new ArrayList<>();
         for (Post p : posts) ids.add(p.getId());
         Map<Long, List<LocalDateTime>> cheers = cheerDAO.findTimesByPosts(ids);
-
-        int cheerTotal = 0, full = 0;
-        int[] journey = new int[5];
         for (Post p : posts) {
             List<LocalDateTime> times = cheers.getOrDefault(p.getId(), List.of());
             MoonState.apply(p, times, now);
-            for (LocalDateTime t : times) if (!t.isBefore(from)) cheerTotal++;
-            if (p.getMaxStage() == 4) full++;
-            for (int k = 1; k <= Math.min(4, p.getMaxStage()); k++) journey[k]++;
+            for (LocalDateTime t : times) if (!t.isBefore(from)) cheersOut[0]++;
         }
+        return posts;
+    }
+
+    /** 시·도별 달 (마음 지도 전국 보기 패널). 글이 처음 떠오른 시·도 기준, 달이 많은 순 */
+    public List<Group> bySido(Period period) throws SQLException {
+        LocalDateTime now = cheerDAO.now();
+        List<Post> posts = loadPosts(start(period, now), now, new int[1]);
+        Map<String, int[]> sido = new LinkedHashMap<>();       // [글, 보름달, 최고단계 합]
+        for (Post p : posts) add(sido.computeIfAbsent(p.getOriginRegionName().split(" ")[0], k -> new int[3]), p);
+        List<Group> bySido = groups(sido);
+        bySido.sort(Comparator.comparingInt(Group::posts).reversed());
+        return bySido;
+    }
+
+    public Stats stats(Period period, Member viewer) throws SQLException {
+        LocalDateTime now = cheerDAO.now();
+        LocalDateTime from = start(period, now);
+        int[] cheerTotal = new int[1];
+        List<Post> posts = loadPosts(from, now, cheerTotal);
+        int full = 0;
+        for (Post p : posts) if (p.getMaxStage() == 4) full++;
 
         // 순위: 최고 도달 단계 → 응원 수 → 먼저 쓴 글
         List<Post> sorted = new ArrayList<>(posts);
@@ -92,14 +106,9 @@ public class StatsService {
             top.add(new Ranked(top.size() + 1, p, area(p.getOriginRegionName()), v != null && v.canView()));
         }
 
-        Map<String, int[]> sido = new LinkedHashMap<>();       // [글, 보름달, 최고단계 합]
-        for (Post p : posts) add(sido.computeIfAbsent(p.getOriginRegionName().split(" ")[0], k -> new int[3]), p);
-        List<Group> bySido = groups(sido);
-        bySido.sort(Comparator.comparingInt(Group::posts).reversed());
-
         int[] c = cheerDAO.countActivitySince(from);
         Together together = new Together(c[0], c[1], commentDAO.countSince(from));
-        return new Stats(period, from, now, posts.size(), cheerTotal, full, top, bySido, journey, together);
+        return new Stats(period, from, now, posts.size(), cheerTotal[0], full, top, together);
     }
 
     private static void add(int[] g, Post p) {
