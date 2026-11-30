@@ -7,6 +7,7 @@ import java.util.List;
 import com.boreumdal.dao.MemberDAO;
 import com.boreumdal.model.Member;
 import com.boreumdal.service.CheerService;
+import com.boreumdal.service.CommentService;
 import com.boreumdal.service.PostService;
 import com.boreumdal.util.DBUtil;
 
@@ -17,7 +18,8 @@ import com.boreumdal.util.DBUtil;
  * 규칙을 건너뛰지 않으려고 SQL로 직접 넣지 않고 실제 서비스(PostService.write, CheerService.cheer)를 그대로 부른다.
  * 그래서 퍼짐 범위·진입 점수·응원 자격이 실제 사용과 똑같이 계산된다.
  * 단, 응원 자격("글이 쓰이기 전에 동네를 정한 회원")을 맞추려고 데모 회원의 동네 정한 시각만 하루 전으로 둔다.
- * 다시 실행해도 이미 만든 동네는 건너뛴다. 비밀번호는 demo_members.sql 과 같은 demo1234.
+ * 다시 실행하면: 데모 회원은 그대로 쓰고(없는 사람만 만듦), 최근 24시간 안에 데모 글을 띄운 동네는 건너뛴다.
+ * 그래서 달이 다 저문 뒤(며칠 지난 뒤) 다시 실행하면 새 달이 떠오른다. 비밀번호는 demo_members.sql 과 같은 demo1234.
  */
 public class DemoSeeder {
 
@@ -79,29 +81,45 @@ public class DemoSeeder {
         "회사에서 칭찬받았어요. 오늘은 저한테 치킨 사 줄래요."
     };
 
+    /** 응원을 4개 이상 받은 글에 이웃 1이 남기는 댓글 */
+    static final String[] COMMENTS = {
+        "저도 같은 마음이에요. 응원할게요!",
+        "읽고 나니 저까지 기분이 좋아졌어요.",
+        "고생 많으셨어요. 오늘은 푹 쉬세요.",
+        "우리 동네에 이런 이야기가 떠서 좋아요."
+    };
+
     public static void main(String[] args) throws Exception {
         MemberDAO memberDAO = new MemberDAO();
         PostService postService = new PostService();
         CheerService cheerService = new CheerService();
-        int contentIdx = 0, posts = 0, cheers = 0, members = 0;
+        CommentService commentService = new CommentService();
+        // 날마다 다른 글로 시작하도록 (같은 문장이 매번 같은 동에 뜨지 않게)
+        int contentIdx = java.time.LocalDate.now().getDayOfYear() * 7, posts = 0, cheers = 0, members = 0, comments = 0;
 
         for (Scenario s : SCENARIOS) {
-            String authorId = "s" + s.regionCode() + "_0";
-            if (memberDAO.existsUserId(authorId)) {
-                System.out.println("이미 있음, 건너뜀: " + s.regionCode());
-                contentIdx += s.cheers().length;
-                continue;
-            }
             int need = 0;
             for (int c : s.cheers()) need = Math.max(need, c);
             long[] ids = new long[need + 1];                       // 0번 = 글쓴이, 1~ = 응원할 이웃
+            List<Long> created = new java.util.ArrayList<>();
             for (int i = 0; i <= need; i++) {
-                ids[i] = memberDAO.insert("s" + s.regionCode() + "_" + i, HASH, "이웃" + s.regionCode().substring(5) + "-" + i);
-                memberDAO.updateRegion(ids[i], s.regionCode());
-                members++;
+                String userId = "s" + s.regionCode() + "_" + i;
+                Member m = memberDAO.findByUserId(userId);
+                if (m == null) {
+                    ids[i] = memberDAO.insert(userId, HASH, "이웃" + s.regionCode().substring(5) + "-" + i);
+                    memberDAO.updateRegion(ids[i], s.regionCode());
+                    created.add(ids[i]);
+                    members++;
+                } else {
+                    ids[i] = m.getId();
+                }
             }
-            backdateRegion(ids);
+            if (!created.isEmpty()) backdateRegion(created);
 
+            if (postedRecently(ids[0])) {
+                System.out.println("최근 24시간 안에 띄운 달이 있어 건너뜀: " + s.regionCode());
+                continue;
+            }
             Member author = memberDAO.findById(ids[0]);
             for (int k : s.cheers()) {
                 long postId = postService.write(author, CONTENTS[contentIdx++ % CONTENTS.length]);
@@ -111,14 +129,30 @@ public class DemoSeeder {
                     if (!r.ok()) System.out.println("  응원 실패(규칙): " + r.message());
                     else cheers++;
                 }
+                if (k >= 4) {
+                    commentService.write(memberDAO.findById(ids[1]), postId, COMMENTS[(int) (postId % COMMENTS.length)]);
+                    comments++;
+                }
                 System.out.printf("%s 글 %d: 응원 %d개%n", author.getRegionName(), postId, k);
             }
         }
-        System.out.printf("완료: 회원 %d명, 글 %d개, 응원 %d개%n", members, posts, cheers);
+        System.out.printf("완료: 새 회원 %d명, 글 %d개, 응원 %d개, 댓글 %d개%n", members, posts, cheers, comments);
+    }
+
+    /** 글쓴이가 최근 24시간 안에 글을 썼는가 */
+    private static boolean postedRecently(long memberId) throws Exception {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                 "SELECT 1 FROM posts WHERE member_id = ? AND created_at >= NOW() - INTERVAL 1 DAY LIMIT 1")) {
+            ps.setLong(1, memberId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
     /** 응원 자격을 맞추려고 데모 회원의 '동네 정한 시각'만 하루 전으로 */
-    private static void backdateRegion(long[] ids) throws Exception {
+    private static void backdateRegion(List<Long> ids) throws Exception {
         try (Connection c = DBUtil.getConnection();
              PreparedStatement ps = c.prepareStatement(
                  "UPDATE members SET region_updated_at = NOW() - INTERVAL 1 DAY WHERE id = ?")) {
