@@ -327,3 +327,56 @@ tr.text-body-tertiary > td { opacity: .5; }
 .back-link { display: inline-block; margin-bottom: .6rem; color: #6c7087; text-decoration: none; font-size: .9rem; }
 .back-link:hover { color: #1d1f33; }
 @media (max-width: 575.98px) { .feed-card { border-radius: .9rem; padding: .9rem .9rem .4rem; } .feed-left { display: none; } .post-body { font-size: 1.05rem; } }
+
+/* ── 홈: 너무 치우치지 않게 둥글고 부드럽게 (모서리·알약 버튼·동그란 아이콘·잔잔한 별) ── */
+.home-soft .home-hero, .home-soft .intro { border-radius: 2rem; overflow: hidden; }
+.home-soft .card { border-radius: 1.5rem; }
+.home-soft .card-body { padding: 1.35rem 1.4rem; }
+.home-soft .btn { border-radius: 999px; padding-left: 1.1rem; padding-right: 1.1rem; }
+.home-soft .home-about summary { border-radius: 1.5rem; }
+.home-soft .home-empty { border-radius: 1.2rem; }
+.home-soft .alert { border-radius: 1.2rem; }
+.home-soft .list-group-flush > .list-group-item-action { border-radius: 1rem; margin: .1rem 0; }
+.home-soft .list-group-flush > .list-group-item + .list-group-item { border-top: 0; }
+.home-soft .list-group-flush > .list-group-item-action:hover { background: #f7f5ff; }
+.soft-title { display: flex; align-items: center; gap: .55rem; }
+.soft-icon { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: 1rem; flex-shrink: 0; }
+.soft-icon.big { width: 3rem; height: 3rem; font-size: 1.4rem; margin-bottom: .2rem; }
+.tone-peach { background: #ffe9dc; color: #d9773f; }
+.tone-cream { background: #fff3cc; color: #b88a00; }
+.tone-lilac { background: #ece9ff; color: #6c63c9; }
+.tone-mint { background: #dcf5ec; color: #2f9a75; }
+.home-soft .home-tile { transition: transform .2s, box-shadow .2s; }
+.home-soft .home-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 20px #1d1f3320 !important; }
+/* 하늘의 잔잔한 별 */
+.sky-stars { position: absolute; inset: 0; pointer-events: none; opacity: .7;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 70%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 46% 18%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 82%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 70% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 84% 75%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 92% 12%, #fff 50%, transparent 51%);
+  animation: twinkle 4s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .45; } to { opacity: .85; } }
+.home-soft .home-hero > *:not(.sky-stars):not(.home-hero-moon), .home-soft .intro > *:not(.sky-stars):not(.intro-moon) { position: relative; }
+.home-soft .home-hero-moon, .home-soft .intro-moon { position: absolute; animation: moon-bob 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sky-stars, .home-soft .home-hero-moon, .home-soft .intro-moon { animation: none; } }
+/* 홈이 정적으로 보이지 않게: 카드가 차례로 살짝 떠오르고, 목록의 달이 둥실, 올리면 살짝 들림 */
+@keyframes soft-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.home-soft > section, .home-soft > details, .home-soft > a.alert, .home-soft .row > [class*="col-"] { animation: soft-rise .55s cubic-bezier(.2,.7,.3,1) both; }
+.home-soft > details { animation-delay: .08s; }
+.home-soft .row > [class*="col-"]:nth-child(1) { animation-delay: .14s; }
+.home-soft .row > [class*="col-"]:nth-child(2) { animation-delay: .22s; }
+.home-soft .row > [class*="col-"]:nth-child(3) { animation-delay: .30s; }
+.home-soft .row > [class*="col-"]:nth-child(4) { animation-delay: .38s; }
+.home-soft .row .row > [class*="col-"] { animation: none; }
+.home-soft .list-group-item .moon.moon-sm, .home-soft .card .moon:not(.moon-ghost) { animation: moon-bob 4.5s ease-in-out infinite; }
+.home-soft .list-group-item:nth-child(2) .moon.moon-sm { animation-delay: -1.5s; }
+.home-soft .list-group-item:nth-child(3) .moon.moon-sm { animation-delay: -3s; }
+.home-soft .list-group-flush > .list-group-item-action { transition: background .2s, transform .2s; }
+.home-soft .list-group-flush > .list-group-item-action:hover { transform: translateX(3px); }
+.home-soft .card { transition: box-shadow .2s; }
+.home-soft .card:hover { box-shadow: 0 6px 18px #1d1f331c !important; }
+@media (prefers-reduced-motion: reduce) { .home-soft *, .home-soft > * { animation: none !important; } }

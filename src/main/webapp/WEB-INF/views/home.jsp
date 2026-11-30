@@ -3,11 +3,13 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<div class="home-soft">
 
 <c:choose>
     <c:when test="${empty sessionScope.loginUser}">
         <%-- 처음 온 사람용 안내: 규칙을 3줄로, 달 4단계를 그림으로 --%>
         <section class="intro mb-4">
+            <span class="sky-stars" aria-hidden="true"></span>
             <%-- 초승달부터 보름달까지 천천히 차오르는 달 (아래 스크립트가 class를 바꾸면 moon.js가 부드럽게 다시 그림) --%>
             <div class="intro-moon moon moon-crescent" data-fill-loop aria-hidden="true"></div>
             <h1 class="fw-bold">오늘 밤, 누군가의 달을<br>함께 채워 주세요</h1>
@@ -41,6 +43,7 @@
     <c:otherwise>
         <%-- 지금 내 동네 하늘 요약 (HomeService) --%>
         <section class="home-hero mb-4">
+            <span class="sky-stars" aria-hidden="true"></span>
             <div class="home-hero-moon moon ${empty home.brightest() ? '' : home.brightest()[0].currentStage.cssClass}" aria-hidden="true"></div>
             <div class="small home-hero-sub"><i class="bi bi-geo-alt-fill"></i> <c:out value="${sessionScope.loginUser.regionName}"/></div>
             <h1 class="fw-bold mb-2">
@@ -91,7 +94,7 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
-                        <h5 class="fw-bold mb-1">응원을 기다리는 달</h5>
+                        <h5 class="fw-bold mb-1 soft-title"><span class="soft-icon tone-peach"><i class="bi bi-hourglass-split"></i></span>응원을 기다리는 달</h5>
                         <p class="small text-secondary mb-3">곧 저물 것 같은 이웃의 달이에요. 응원 하나면 더 오래 떠 있어요.</p>
                         <c:choose>
                             <c:when test="${empty home.waiting()}">
@@ -117,7 +120,7 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
-                        <h5 class="fw-bold mb-1">내 달</h5>
+                        <h5 class="fw-bold mb-1 soft-title"><span class="soft-icon tone-cream"><i class="bi bi-moon-stars"></i></span>내 달</h5>
                         <c:choose>
                             <c:when test="${not empty home.myMoon()}">
                                 <c:set var="m" value="${home.myMoon()}"/>
@@ -151,7 +154,7 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body">
-                        <h5 class="fw-bold mb-1">지금 가장 밝은 달</h5>
+                        <h5 class="fw-bold mb-1 soft-title"><span class="soft-icon tone-lilac"><i class="bi bi-stars"></i></span>지금 가장 밝은 달</h5>
                         <p class="small text-secondary mb-3">우리 동네 하늘에서 응원을 가장 많이 받고 있는 달이에요.</p>
                         <c:choose>
                             <c:when test="${empty home.brightest()}"><div class="home-empty"><i class="bi bi-moon-stars"></i><span>아직 떠 있는 달이 없어요.</span></div></c:when>
@@ -177,7 +180,7 @@
                     <div class="col-6">
                         <a class="card border-0 shadow-sm h-100 text-decoration-none home-tile" href="${ctx}/map?view=local">
                             <div class="card-body">
-                                <i class="bi bi-map fs-3"></i>
+                                <span class="soft-icon big tone-mint"><i class="bi bi-map"></i></span>
                                 <div class="fw-bold mt-2">마음 지도</div>
                                 <small class="text-secondary">우리 동네와 전국 하늘을 지도로 봐요</small>
                             </div>
@@ -186,7 +189,7 @@
                     <div class="col-6">
                         <a class="card border-0 shadow-sm h-100 text-decoration-none home-tile" href="${ctx}/ranking">
                             <div class="card-body">
-                                <i class="bi bi-trophy fs-3"></i>
+                                <span class="soft-icon big tone-lilac"><i class="bi bi-trophy"></i></span>
                                 <div class="fw-bold mt-2">이달의 달</div>
                                 <small class="text-secondary">이번 주·이번 달 가장 높이 차오른 달</small>
                             </div>
@@ -198,6 +201,7 @@
     </c:otherwise>
 </c:choose>
 
+</div>
 <script>
     // 로그인 전 첫 화면의 달: 초승달 → 반달 → 차오르는 달 → 보름달을 천천히 반복
     (function () {
