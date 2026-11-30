@@ -36,7 +36,7 @@
                     <c:out value="${post.originRegionName}"/>에서 떠오름 ·
                     ${post.createdAt.toString().replace('T', ' ')} ·
                     응원 <span id="cheerCount">${post.cheerCount}</span>
-                    <span class="text-body-tertiary" title="응원 점수: 응원 하나가 1점, 12시간마다 절반으로 줄어요"> · 점수 <span id="score"><fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></span></span>
+                    <span class="text-body-tertiary" title="달빛: 응원 하나가 달빛 1, 12시간마다 절반으로 줄어요"> · 달빛 <span id="score"><fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></span></span>
                 </small>
                 <c:if test="${not post.expired}">
                     <div id="remain" class="small mt-1 text-body-secondary">
@@ -108,21 +108,32 @@
     <div class="card-body">
 <h5 class="fw-bold mb-1">이 달이 보이는 곳</h5>
 <p class="small text-secondary mb-3">응원이 모이면 오른쪽으로 차올라 더 넓게 보여요.</p>
+<c:set var="rs" value="${post.reachableStage}"/>
+<c:set var="lockNote" value="<span class='locked-note'><i class='bi bi-lock'></i> 이웃이 적어 닿기 어려워요</span>"/>
 <ol class="stage-ladder list-unstyled mb-2">
     <li class="${lv == 1 ? 'now' : (lv > 1 ? 'past' : '')}"><div class="moon moon-sm moon-crescent"></div><div><strong>초승달</strong><span><c:out value="${post.originRegionName}"/></span></div></li>
-    <li class="${lv == 2 ? 'now' : (lv > 2 ? 'past' : '')}"><div class="moon moon-sm moon-half"></div><div><strong>반달</strong><span>주변 동네 <fmt:formatNumber value="${view.reach()[2][0]}"/>곳</span></div></li>
-    <li class="${lv == 3 ? 'now' : (lv > 3 ? 'past' : '')}"><div class="moon moon-sm moon-gibbous"></div><div><strong>차오르는 달</strong><span>동네 <fmt:formatNumber value="${view.reach()[3][0]}"/>곳</span></div></li>
-    <li class="${lv == 4 ? 'now' : ''}"><div class="moon moon-sm moon-full"></div><div><strong>보름달</strong><span>전국</span></div></li>
+    <li class="${lv == 2 ? 'now' : (lv > 2 ? 'past' : '')} ${rs < 2 ? 'locked' : ''}"><div class="moon moon-sm moon-half"></div><div><strong>반달</strong><span>주변 동네 <fmt:formatNumber value="${view.reach()[2][0]}"/>곳</span>${rs < 2 ? lockNote : ''}</div></li>
+    <li class="${lv == 3 ? 'now' : (lv > 3 ? 'past' : '')} ${rs < 3 ? 'locked' : ''}"><div class="moon moon-sm moon-gibbous"></div><div><strong>차오르는 달</strong><span>동네 <fmt:formatNumber value="${view.reach()[3][0]}"/>곳</span>${rs < 3 ? lockNote : ''}</div></li>
+    <li class="${lv == 4 ? 'now' : ''} ${rs < 4 ? 'locked' : ''}"><div class="moon moon-sm moon-full"></div><div><strong>보름달</strong><span>전국</span>${rs < 4 ? lockNote : ''}</div></li>
 </ol>
+<%-- 응원은 한 사람 한 번 달빛 1이라, 범위 안 이웃이 모두 응원해도 다음 기준에 못 미치면 더 오를 수 없다 (Post.getReachableStage) --%>
+<c:if test="${rs < 4}">
+    <c:set var="stageNames" value="${['', '초승달', '반달', '차오르는 달', '보름달']}"/>
+    <p class="reach-limit small mb-0 mt-2">
+        <i class="bi bi-info-circle"></i>
+        이 글을 쓸 때 ${stageNames[rs]} 범위에서 응원할 수 있는 이웃이 ${post.reachableAudience}명뿐이라, 모두 응원해도 <strong>${stageNames[rs]}까지가 최대</strong>예요.
+        <c:if test="${view.author()}">동네에 이웃이 더 모이면 다음에 띄우는 달은 더 멀리 갈 수 있어요.</c:if>
+    </p>
+</c:if>
 <c:if test="${view.author()}"><p class="small mb-0 mt-2"><a href="${pageContext.request.contextPath}/me/criteria?id=${post.id}">내 달빛이 닿는 곳 자세히 보기 →</a></p></c:if>
     </div>
 </section>
 
-<%-- 댓글: 이름 대신 "글쓴이"·"이웃 N" (CommentService). 응원 점수에는 들어가지 않는다 --%>
+<%-- 댓글: 이름 대신 "글쓴이"·"이웃 N" (CommentService). 달빛(응원)에는 들어가지 않는다 --%>
 <section id="comments" class="card border-0 shadow-sm mb-4">
     <div class="card-body">
         <h5 class="fw-bold mb-1">이웃의 한마디 <span class="text-secondary fs-6">${comments.stream().filter(x -> !x.deleted).count()}</span></h5>
-        <p class="small text-secondary mb-3">이름 대신 글쓴이·이웃 번호로 보여요. 댓글은 달의 밝기(응원)에는 들어가지 않아요.</p>
+        <p class="small text-secondary mb-3">이름 대신 글쓴이·이웃 번호로 보여요. 댓글은 달빛(응원)에는 들어가지 않아요.</p>
         <c:if test="${empty comments}">
             <p class="small text-body-tertiary">아직 댓글이 없어요. 따뜻한 한마디를 남겨 보세요.</p>
         </c:if>

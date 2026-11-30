@@ -1,6 +1,6 @@
 // 보름달 공통 스크립트
 
-// 응원 버튼: Fetch로 POST → 서버가 계산한 단계·점수(JSON)를 받아 달 모양만 바꾼다.
+// 응원 버튼: Fetch로 POST → 서버가 계산한 단계·달빛 점수(JSON)를 받아 달 모양만 바꾼다.
 // 최종 값은 서버가 정하고, 브라우저는 표시만 한다.
 (function () {
     const btn = document.getElementById('cheerBtn');

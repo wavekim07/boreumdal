@@ -15,7 +15,7 @@
             <ol class="intro-steps">
                 <li><strong>달을 띄워요.</strong> 글은 내 동네에만 초승달로 떠올라요.</li>
                 <li><strong>이웃이 응원해요.</strong> 응원이 모이면 달이 차오르고, 가까운 동네부터 차례로 퍼져요.</li>
-                <li><strong>응원이 끊기면 저물어요.</strong> 응원 점수는 12시간마다 절반이 돼요. 그래서 지금 마음이 모이는 이야기만 하늘에 남아요.</li>
+                <li><strong>응원이 끊기면 저물어요.</strong> 달빛(응원)은 12시간마다 절반이 돼요. 그래서 지금 마음이 모이는 이야기만 하늘에 남아요.</li>
             </ol>
             <div class="intro-phases" aria-label="달 4단계">
                 <div><div class="moon moon-sm moon-crescent"></div><span>초승달<br><small>내 동네</small></span></div>
@@ -68,7 +68,7 @@
                 <ol class="mb-0 small">
                     <li><strong>달을 띄워요.</strong> 글은 내 동네에만 초승달로 떠올라요.</li>
                     <li><strong>이웃이 응원해요.</strong> 응원이 모이면 달이 차오르고, 가까운 동네부터 주민 20만 명, 200만 명, 전국으로 퍼져요.</li>
-                    <li><strong>응원이 끊기면 저물어요.</strong> 응원 점수는 12시간마다 절반이 돼요. 그래서 지금 마음이 모이는 이야기만 하늘에 남아요.</li>
+                    <li><strong>응원이 끊기면 저물어요.</strong> 달빛(응원)은 12시간마다 절반이 돼요. 그래서 지금 마음이 모이는 이야기만 하늘에 남아요.</li>
                 </ol>
             </div>
         </details>

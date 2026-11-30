@@ -34,7 +34,7 @@
             <div class="card-body d-flex gap-3 align-items-center">
                 <div class="moon moon-sm ${post.expired ? '' : post.currentStage.cssClass}" aria-hidden="true"></div>
                 <div class="overflow-hidden">
-                    <div class="fw-semibold">${post.expired ? '저문 달' : post.currentStage.emoji.concat(' ').concat(post.currentStage.label)} · 응원 ${post.cheerCount} · 점수 <fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></div>
+                    <div class="fw-semibold">${post.expired ? '저문 달' : post.currentStage.emoji.concat(' ').concat(post.currentStage.label)} · 응원 ${post.cheerCount} · 달빛 <fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></div>
                     <div class="text-truncate small"><c:out value="${post.content}"/></div>
                 </div>
                 <a class="btn btn-sm btn-outline-dark ms-auto flex-shrink-0" href="${ctx}/post/view?id=${post.id}">글 보기</a>
@@ -45,7 +45,7 @@
 <div class="table-responsive">
 <table class="table table-sm bg-white shadow-sm align-middle">
     <thead class="table-light">
-        <tr><th>단계</th><th class="text-end">보이는 동</th><th class="text-end">보이는 인구</th><th class="text-end">응원할 수 있는 이웃</th><th class="text-end">다음 단계까지 필요한 점수</th></tr>
+        <tr><th>단계</th><th class="text-end">보이는 동</th><th class="text-end">보이는 인구</th><th class="text-end">응원할 수 있는 이웃</th><th class="text-end">다음 단계에 필요한 달빛</th></tr>
     </thead>
     <tbody>
         <tr>
@@ -53,29 +53,37 @@
             <td class="text-end"><fmt:formatNumber value="${view.reach()[1][0]}"/>곳</td>
             <td class="text-end"><fmt:formatNumber value="${view.reach()[1][1]}"/>명</td>
             <td class="text-end"><fmt:formatNumber value="${post.audience1}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.entryHalf}"/>점</td>
+            <td class="text-end"><fmt:formatNumber value="${post.entryHalf}"/></td>
         </tr>
         <tr>
             <td>🌓 반달</td>
             <td class="text-end"><fmt:formatNumber value="${view.reach()[2][0]}"/>곳</td>
             <td class="text-end"><fmt:formatNumber value="${view.reach()[2][1]}"/>명</td>
             <td class="text-end"><fmt:formatNumber value="${post.audience2}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.entryGibbous}"/>점</td>
+            <td class="text-end"><fmt:formatNumber value="${post.entryGibbous}"/></td>
         </tr>
         <tr>
             <td>🌔 차오르는 달</td>
             <td class="text-end"><fmt:formatNumber value="${view.reach()[3][0]}"/>곳</td>
             <td class="text-end"><fmt:formatNumber value="${view.reach()[3][1]}"/>명</td>
             <td class="text-end"><fmt:formatNumber value="${post.audience3}"/>명</td>
-            <td class="text-end"><fmt:formatNumber value="${post.entryFull}"/>점</td>
+            <td class="text-end"><fmt:formatNumber value="${post.entryFull}"/></td>
         </tr>
         <tr><td>🌕 보름달</td><td class="text-end">전국</td><td class="text-end">-</td><td class="text-end">-</td><td class="text-end">-</td></tr>
     </tbody>
 </table>
 </div>
+<c:if test="${post.reachableStage < 4}">
+    <c:set var="stageNames" value="${['', '초승달', '반달', '차오르는 달', '보름달']}"/>
+    <div class="reach-limit small mb-3">
+        <i class="bi bi-info-circle"></i>
+        이 글을 쓸 때 ${stageNames[post.reachableStage]} 범위에서 응원할 수 있는 이웃이 ${post.reachableAudience}명뿐이라, 모두 응원해도 다음 단계에 필요한 달빛에 닿지 않아요.
+        그래서 이 달은 <strong>${stageNames[post.reachableStage]}까지가 최대</strong>예요. 응원 하나는 달빛 1이고, 이웃 수는 글을 쓴 순간에 정해져요.
+    </div>
+</c:if>
 <p class="small text-secondary">
-    다음 단계 점수 = 지금 범위에서 응원할 수 있는 이웃 × 5% (최소 3점, 단계가 오를 때마다 최소 3점 더). 응원할 수 있는 이웃은 이 글이 쓰이기 전에 그 범위에 동네를 정해 둔 회원이에요(작성자 제외).
-    응원 점수는 12시간마다 절반으로 줄어요.
+    다음 단계에 필요한 달빛 = 지금 범위에서 응원할 수 있는 이웃 × 5% (최소 3, 단계가 오를 때마다 최소 3 더). 응원 하나가 달빛 1이에요. 응원할 수 있는 이웃은 이 글이 쓰이기 전에 그 범위에 동네를 정해 둔 회원이에요(작성자 제외).
+    달빛은 12시간마다 절반으로 줄어요.
 </p>
 
     </c:otherwise>

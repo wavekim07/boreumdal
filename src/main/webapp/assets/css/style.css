@@ -269,3 +269,9 @@ tr.text-body-tertiary > td { opacity: .5; }
 /* ── 마음 지도 시·도별 표 ── */
 .sido-table tr.sido-link { cursor: pointer; }
 .sido-table tr.sido-link:hover td, .sido-table tr.sido-link:focus-visible td { background: #fff3cc; }
+
+/* ── 이웃이 적어 더 오를 수 없는 단계 안내 ── */
+.stage-ladder li.locked { opacity: .4; background: repeating-linear-gradient(135deg, #fff 0 8px, #f3f4f8 8px 16px); }
+.stage-ladder .locked-note { color: #8a6d1a; margin-top: .1rem; }
+.reach-limit { background: #fff8e1; border: 1px solid #f3dc9b; border-radius: .6rem; padding: .6rem .8rem; color: #5c4a12; }
+.reach-limit > i { margin-right: .2rem; }
