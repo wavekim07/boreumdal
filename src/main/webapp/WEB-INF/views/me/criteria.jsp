@@ -15,17 +15,20 @@
         </div></div>
     </c:when>
     <c:otherwise>
-        <form method="get" action="${ctx}/me/criteria" class="mb-3" style="max-width: 640px;">
-            <label for="pick" class="form-label small text-secondary mb-1">어떤 달을 볼까요?</label>
-            <select id="pick" name="id" class="form-select" onchange="this.form.submit()">
-                <c:forEach var="p" items="${posts}">
-                    <option value="${p.id}" ${p.id == post.id ? 'selected' : ''}>
-                        ${p.expired ? '(저묾)' : p.currentStage.emoji} ${p.createdAt.toString().substring(5, 16).replace('T', ' ')} · <c:out value="${p.content.length() > 30 ? p.content.substring(0, 30).concat('…') : p.content}"/>
-                    </option>
-                </c:forEach>
-            </select>
-            <noscript><button class="btn btn-sm btn-dark mt-2">보기</button></noscript>
-        </form>
+        <%-- 내 달 고르기: 펼침 목록(select)은 아래 카드 위에 겹쳐 보여서, 가로로 넘기는 카드 목록으로 --%>
+        <div class="small text-secondary mb-1">어떤 달을 볼까요?</div>
+        <nav class="moon-pick mb-3" aria-label="내 달 고르기">
+            <c:forEach var="p" items="${posts}">
+                <a class="moon-pick-item ${p.id == post.id ? 'active' : ''}" href="${ctx}/me/criteria?id=${p.id}"
+                   ${p.id == post.id ? 'aria-current="true"' : ''}>
+                    <span class="moon moon-sm ${p.expired ? '' : p.currentStage.cssClass}" aria-hidden="true"></span>
+                    <span class="moon-pick-text">
+                        <span class="moon-pick-meta">${p.createdAt.toString().substring(5, 16).replace('T', ' ')} · ${p.expired ? '저문 달' : p.currentStage.label}</span>
+                        <span class="moon-pick-body"><c:out value="${p.content}"/></span>
+                    </span>
+                </a>
+            </c:forEach>
+        </nav>
 
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-body d-flex gap-3 align-items-center">

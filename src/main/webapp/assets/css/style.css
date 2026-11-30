@@ -230,3 +230,14 @@ tr.text-body-tertiary > td { opacity: .5; }
 .stage-ladder span { display: block; font-size: .78rem; color: #6c757d; }
 .stage-ladder .moon.moon-sm { width: 32px; height: 32px; }
 @media (max-width: 767.98px) { .stage-ladder { grid-template-columns: repeat(2, 1fr); } }
+
+/* 달빛이 닿는 곳: 내 달 고르기 (가로로 넘기는 카드) */
+.moon-pick { display: flex; gap: .5rem; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+.moon-pick-item { flex: 0 0 240px; width: 240px; min-width: 0; display: flex; gap: .6rem; align-items: center; padding: .6rem .75rem; border-radius: .9rem;
+    background: #fff; box-shadow: 0 1px 3px #0000000f; color: inherit; text-decoration: none; scroll-snap-align: start; }
+.moon-pick-item:hover { background: #fbfaff; }
+.moon-pick-item.active { background: #fff6dc; box-shadow: 0 0 0 2px #f5c96a; }
+.moon-pick-item .moon.moon-sm { width: 32px; height: 32px; flex-shrink: 0; }
+.moon-pick-text { min-width: 0; flex: 1; display: block; overflow: hidden; }
+.moon-pick-meta { display: block; font-size: .75rem; color: #6c757d; }
+.moon-pick-body { display: block; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
