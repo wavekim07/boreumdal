@@ -318,4 +318,19 @@ public class PostDAO {
     private static java.time.LocalDateTime toLdt(Timestamp t) {
         return t == null ? null : t.toLocalDateTime();
     }
+
+    /**
+     * 글 지우기 (내 글만). 실제로 지우지 않고 deleted_at 만 적어 둔다 → 모든 목록·지도·통계 쿼리가 deleted_at IS NULL 로 거른다.
+     * 응원·신고·댓글 기록은 남아 있어 다른 계산이 깨지지 않는다.
+     * @return 지웠으면 true (남의 글이거나 이미 지운 글이면 false)
+     */
+    public boolean softDelete(long postId, long memberId) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "UPDATE posts SET deleted_at = NOW() WHERE id = ? AND member_id = ? AND deleted_at IS NULL")) {
+            ps.setLong(1, postId);
+            ps.setLong(2, memberId);
+            return ps.executeUpdate() == 1;
+        }
+    }
 }

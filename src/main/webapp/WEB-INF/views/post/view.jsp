@@ -66,6 +66,10 @@
             <span class="feed-act disabled">응원 <b id="cheerCount">${post.cheerCount}</b></span>
             <a class="feed-act" href="#comments"><i class="bi bi-chat"></i> 댓글 <b>${liveComments}</b></a>
             <span class="feed-left ms-auto" title="달빛: 응원 하나가 달빛 1, 12시간마다 절반으로 줄어요">달빛 <span id="score"><fmt:formatNumber value="${post.score}" maxFractionDigits="2"/></span></span>
+            <c:if test="${view.author()}">
+                <button class="feed-act" type="button" data-bs-toggle="collapse" data-bs-target="#deleteForm"
+                        aria-expanded="false" aria-controls="deleteForm"><i class="bi bi-trash3"></i> 지우기</button>
+            </c:if>
             <c:if test="${not view.author() and not empty sessionScope.loginUser}">
                 <c:choose>
                     <c:when test="${view.reported()}">
@@ -84,6 +88,17 @@
             <div class="feed-msg small text-secondary"><c:out value="${view.cheerBlockedReason()}"/></div>
         </c:if>
         <div id="cheerMsg" class="feed-msg small" role="status"></div>
+        <c:if test="${view.author()}">
+            <%-- 지우기 확인: 브라우저 확인창 대신 펼쳐지는 안내 --%>
+            <form id="deleteForm" class="collapse delete-confirm" method="post" action="${pageContext.request.contextPath}/post/delete">
+                <input type="hidden" name="postId" value="${post.id}">
+                <div class="small mb-2">이 달을 지울까요? 지우면 피드·지도·보관함 어디에도 보이지 않고 되돌릴 수 없어요.</div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-danger rounded-pill px-3" type="submit">지우기</button>
+                    <button class="btn btn-sm btn-light rounded-pill px-3" type="button" data-bs-toggle="collapse" data-bs-target="#deleteForm">그만두기</button>
+                </div>
+            </form>
+        </c:if>
         <c:if test="${not view.author() and not view.reported() and not empty sessionScope.loginUser}">
             <%-- 신고: 3건이면 더 퍼지지 않고, 5건이면 숨겨진다 (MoonRules) --%>
             <form id="reportForm" class="collapse mt-3 border-top pt-3" method="post" action="${pageContext.request.contextPath}/post/report">

@@ -118,7 +118,8 @@ public class CheerDAO {
     public int[] countActivitySince(LocalDateTime since) throws SQLException {
         try (Connection c = DBUtil.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                     "SELECT COUNT(DISTINCT member_id), COUNT(DISTINCT post_id) FROM cheers WHERE created_at >= ?")) {
+                     "SELECT COUNT(DISTINCT ch.member_id), COUNT(DISTINCT ch.post_id) FROM cheers ch "
+                     + "JOIN posts p ON p.id = ch.post_id WHERE p.deleted_at IS NULL AND ch.created_at >= ?")) {
             ps.setTimestamp(1, java.sql.Timestamp.valueOf(since));
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();

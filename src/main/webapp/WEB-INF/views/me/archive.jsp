@@ -13,6 +13,9 @@
     <li class="nav-item"><a class="nav-link ${tab == 'cheered' ? 'active bg-dark' : 'text-dark'}" href="${ctx}/me/posts?tab=cheered">내가 응원한 달</a></li>
 </ul>
 
+<c:if test="${not empty param.notice}">
+    <div class="alert alert-light border shadow-sm" role="status"><c:out value="${param.notice}"/></div>
+</c:if>
 <c:if test="${risen > 0}">
     <div class="alert alert-warning border-0 shadow-sm" role="status">
         🌙 지난번에 본 뒤 <strong>${risen}개</strong>의 달이 더 높이 차올랐어요!

@@ -96,7 +96,8 @@ public class CommentDAO {
     /** 이달의 달 「함께한 마음」: since 이후 남겨진(지우지 않은) 댓글 수 */
     public int countSince(java.time.LocalDateTime since) throws SQLException {
         try (Connection c = DBUtil.getConnection();
-             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM comments WHERE deleted = 0 AND created_at >= ?")) {
+             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM comments cm JOIN posts p ON p.id = cm.post_id "
+                     + "WHERE cm.deleted = 0 AND p.deleted_at IS NULL AND cm.created_at >= ?")) {
             ps.setTimestamp(1, java.sql.Timestamp.valueOf(since));
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
