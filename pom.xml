@@ -18,6 +18,17 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <!-- mysql-connector-j 가 함께 가져오는 protobuf-java 를 최신으로 고정 (12-02 전수검사: 4.36.1 → 4.36.2) -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>4.36.2</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
 
         <!-- Servlet / JSP / JSTL: Tomcat 11.0 규격(Servlet 6.1, JSP 4.0, JSTL 3.0)에 맞춤.

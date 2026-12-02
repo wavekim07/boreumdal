@@ -1,5 +1,4 @@
--- 보름달 DB 생성 SQL (초안, 설계 v0.8 + 2026-11-25 검토 반영)
--- [결정 대기] 표시는 파도김이 확정하면 바꿀 부분이다.
+-- 보름달 DB 생성 SQL (설계 v0.8 + 2026-11-25 검토, 2026-12-01 결정까지 반영)
 -- MySQL 8 이상, utf8mb4 (이모지 저장)
 
 CREATE DATABASE IF NOT EXISTS boreumdal
@@ -82,7 +81,7 @@ CREATE TABLE posts (
   entry_full         DOUBLE    NOT NULL,           -- 차오르는 달 → 보름달
   created_at         DATETIME  NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at         DATETIME  NULL,
-  deleted_at         DATETIME  NULL,               -- [결정 대기] 논리 삭제
+  deleted_at         DATETIME  NULL,               -- 글쓴이가 지운 시각(soft delete, 12-01 결정). 값이 있으면 어디에도 보이지 않음
   PRIMARY KEY (id),
   INDEX idx_posts_created (created_at),
   CONSTRAINT fk_posts_member FOREIGN KEY (member_id) REFERENCES members (id),
@@ -90,7 +89,6 @@ CREATE TABLE posts (
 );
 
 -- 글별 보이는 동 목록 (글 작성 시 계산해 저장). 동 하나당 한 줄.
--- [결정 대기] Claude 추천 구조. GPT 안은 (post_id, stage, region_code) 단계별 중복 저장.
 -- 보름달(전국)은 저장하지 않는다.
 CREATE TABLE post_reach (
   post_id               BIGINT   NOT NULL,
@@ -133,7 +131,7 @@ CREATE TABLE reports (
   id           BIGINT       NOT NULL AUTO_INCREMENT,
   post_id      BIGINT       NOT NULL,
   reporter_id  BIGINT       NOT NULL,
-  reason       VARCHAR(30)  NOT NULL,              -- [결정 대기] 사유 종류
+  reason       VARCHAR(30)  NOT NULL,              -- ABUSE / PRIVACY / SPAM / ETC (ReportService.REASONS)
   created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_reports_once (post_id, reporter_id),

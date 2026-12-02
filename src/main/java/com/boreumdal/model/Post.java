@@ -47,6 +47,22 @@ public class Post {
     public void setOriginRegionCode(String originRegionCode) { this.originRegionCode = originRegionCode; }
     public String getOriginRegionName() { return originRegionName; }
     public void setOriginRegionName(String originRegionName) { this.originRegionName = originRegionName; }
+
+    /** 화면용 작성 동 이름 (예: "개포1동"). 이름은 "시도 시군구 동" 이라 마지막 단어. 비어 있으면 "" */
+    public String getOriginDong() {
+        String[] w = words();
+        return w.length == 0 ? "" : w[w.length - 1];
+    }
+
+    /** 화면용 작성 구 이름 (예: "강남구", 일반구면 "장안구"). 동 바로 앞 단어. 없으면 "" */
+    public String getOriginGu() {
+        String[] w = words();
+        return w.length < 2 ? "" : w[w.length - 2];
+    }
+
+    private String[] words() {
+        return originRegionName == null || originRegionName.isBlank() ? new String[0] : originRegionName.strip().split("\\s+");
+    }
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
     public int getMaxStage() { return maxStage; }

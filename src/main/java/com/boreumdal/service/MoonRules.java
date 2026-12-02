@@ -2,7 +2,7 @@ package com.boreumdal.service;
 
 /**
  * 보름달 규칙 숫자를 한곳에 모은 클래스.
- * [미정] 표시는 설계 문서에서 아직 확정되지 않은 값이며, 확정되면 여기만 고친다.
+ * 규칙 숫자를 바꿀 때는 여기만 고친다. 숫자마다 정한 날짜와 이유를 주석에 적었다.
  */
 public final class MoonRules {
 

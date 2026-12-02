@@ -29,13 +29,12 @@
 </c:if>
 
 <%-- 글 본문: 동네 피드 카드와 같은 모양(머리: 달·누가·언제 / 본문 / 행동 줄). id 는 app.js 가 응원 뒤 값을 바꿀 때 쓴다 --%>
-<c:set var="nameParts" value="${post.originRegionName.split(' ')}"/>
 <c:set var="liveComments" value="${comments.stream().filter(x -> !x.deleted).count()}"/>
 <article class="feed-card post-main mb-3">
         <header class="feed-head">
             <div id="moon" class="moon ${post.currentStage.cssClass}" aria-hidden="true"></div>
             <div class="flex-grow-1 overflow-hidden">
-                <div class="feed-who">${view.author() ? '나' : nameParts[nameParts.length - 1].concat(' 이웃')}
+                <div class="feed-who">${view.author() ? '나' : post.originDong.concat(' 이웃')}
                     <c:if test="${post.expired}"><span class="badge text-bg-secondary ms-1">사라진 달</span></c:if></div>
                 <div class="feed-meta"><c:out value="${post.originRegionName}"/>에서 떠오름 · ${post.createdAt.toString().substring(5, 16).replace('T', ' ')}</div>
             </div>

@@ -25,7 +25,7 @@ public class HomeServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/home");
             return;
         }
-        if (login.isHasRegion() && login.isHasRegion()) {
+        if (login.isHasRegion()) {
             String q = req.getParameter("q");
             if (q != null && q.strip().length() > 50) q = q.strip().substring(0, 50);
             FeedService.Sort sort = FeedService.Sort.of(req.getParameter("sort"));

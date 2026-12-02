@@ -61,13 +61,12 @@
             <c:otherwise>
                 <c:forEach var="p" items="${feed.items()}">
                     <c:set var="mine" value="${p.memberId == sessionScope.loginUser.id}"/>
-                    <c:set var="nameParts" value="${p.originRegionName.split(' ')}"/>
                     <article class="feed-card" data-post-id="${p.id}">
                         <header class="feed-head">
                             <span class="moon moon-sm ${p.currentStage.cssClass}" data-feed-moon aria-hidden="true"></span>
                             <div class="flex-grow-1 overflow-hidden">
-                                <div class="feed-who">${mine ? '나' : nameParts[nameParts.length - 1].concat(' 이웃')}</div>
-                                <div class="feed-meta" title="<c:out value='${p.originRegionName}'/>"><c:out value="${nameParts[nameParts.length - 2]}"/> · ${p.agoText}</div>
+                                <div class="feed-who">${mine ? '나' : p.originDong.concat(' 이웃')}</div>
+                                <div class="feed-meta" title="<c:out value='${p.originRegionName}'/>"><c:out value="${p.originGu}"/> · ${p.agoText}</div>
                             </div>
                             <span class="feed-stage" data-feed-stage>${p.currentStage.emoji} ${p.currentStage.label}</span>
                         </header>

@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class StatusServlet extends HttpServlet {
 
     private static final String[] TABLES = {
-        "regions", "region_population", "members", "posts", "post_reach", "cheers", "reports"
+        "regions", "region_population", "region_shapes", "members", "posts", "post_reach", "cheers", "comments", "reports"
     };
 
     @Override
